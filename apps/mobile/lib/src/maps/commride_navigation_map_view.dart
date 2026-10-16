@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
@@ -72,6 +73,8 @@ class _CommRideNavigationMapViewState extends State<CommRideNavigationMapView> {
   bool _syncPending = false;
   Timer? _styleTimer;
   String? _styleUrl;
+  final Map<String, String> _sentSources = <String, String>{};
+  String? _lastCameraKey;
 
   @override
   void didChangeDependencies() {
@@ -174,6 +177,9 @@ class _CommRideNavigationMapViewState extends State<CommRideNavigationMapView> {
   Future<void> _initializeStyle() async {
     final MapLibreMapController? controller = _controller;
     if (controller == null || _failed) return;
+
+    _sentSources.clear();
+    _lastCameraKey = null;
 
     _styleTimer?.cancel();
     _styleTimer = Timer(const Duration(seconds: 20), _fail);
@@ -367,6 +373,21 @@ class _CommRideNavigationMapViewState extends State<CommRideNavigationMapView> {
     unawaited(_sync());
   }
 
+  /// Map data crosses the platform channel on every rebuild otherwise; on a
+  /// low-end phone resending the whole route each GPS tick made the map lag.
+  Future<void> _setSource(
+    MapLibreMapController controller,
+    String source,
+    Map<String, dynamic> data,
+  ) async {
+    final String encoded = jsonEncode(data);
+    if (_sentSources[source] == encoded) {
+      return;
+    }
+    await controller.setGeoJsonSource(source, data).timeout(_timeout);
+    _sentSources[source] = encoded;
+  }
+
   Future<void> _sync() async {
     final MapLibreMapController? controller = _controller;
     if (controller == null || _syncing || !_ready || _failed) return;
@@ -375,52 +396,64 @@ class _CommRideNavigationMapViewState extends State<CommRideNavigationMapView> {
     try {
       do {
         _syncPending = false;
-        await controller
-            .setGeoJsonSource(_routeSource, _routeGeoJson(widget.routePoints))
-            .timeout(_timeout);
-        await controller
-            .setGeoJsonSource(
-              _recoverySource,
-              _recoveryGeoJson(widget.recoveryRoutePoints),
-            )
-            .timeout(_timeout);
-        await controller
-            .setGeoJsonSource(
-              _ridersSource,
-              riderMarkersGeoJson(
-                widget.presences,
-                widget.now,
-                selfRiderId: widget.selfRiderId,
-              ),
-            )
-            .timeout(_timeout);
-        await controller
-            .setGeoJsonSource(
-              _positionSource,
-              _positionGeoJson(widget.snapshot),
-            )
-            .timeout(_timeout);
-        await controller
-            .setGeoJsonSource(_rejoinSource, _rejoinGeoJson(widget.snapshot))
-            .timeout(_timeout);
-        await controller
-            .setGeoJsonSource(
-              _trafficLineSource,
-              trafficIncidentLineGeoJson(widget.incidents),
-            )
-            .timeout(_timeout);
-        await controller
-            .setGeoJsonSource(
-              _trafficSource,
-              trafficIncidentPointGeoJson(widget.incidents),
-            )
-            .timeout(_timeout);
+        await _setSource(
+          controller,
+          _routeSource,
+          _routeGeoJson(widget.routePoints),
+        );
+        await _setSource(
+          controller,
+          _recoverySource,
+          _recoveryGeoJson(widget.recoveryRoutePoints),
+        );
+        await _setSource(
+          controller,
+          _ridersSource,
+          riderMarkersGeoJson(
+            widget.presences,
+            widget.now,
+            selfRiderId: widget.selfRiderId,
+          ),
+        );
+        await _setSource(
+          controller,
+          _positionSource,
+          _positionGeoJson(widget.snapshot),
+        );
+        await _setSource(
+          controller,
+          _rejoinSource,
+          _rejoinGeoJson(widget.snapshot),
+        );
+        await _setSource(
+          controller,
+          _trafficLineSource,
+          trafficIncidentLineGeoJson(widget.incidents),
+        );
+        await _setSource(
+          controller,
+          _trafficSource,
+          trafficIncidentPointGeoJson(widget.incidents),
+        );
 
         final CommRideNavigationSnapshot? snapshot = widget.snapshot;
         final LatLngBounds? group = widget.showGroup
             ? groupBounds(widget.presences, snapshot?.position)
             : null;
-        if (group != null) {
+        final String cameraKey = group != null
+            ? 'group:${group.southwest.latitude.toStringAsFixed(4)},'
+                  '${group.southwest.longitude.toStringAsFixed(4)},'
+                  '${group.northeast.latitude.toStringAsFixed(4)},'
+                  '${group.northeast.longitude.toStringAsFixed(4)}'
+            : snapshot == null
+            ? 'none'
+            : 'follow:${snapshot.position.latitude.toStringAsFixed(5)},'
+                  '${snapshot.position.longitude.toStringAsFixed(5)},'
+                  '${snapshot.routeBearingDegrees.round()}';
+        if (cameraKey == _lastCameraKey) {
+          // Nothing moved: skip a camera animation on every rebuild.
+        } else if (group != null) {
+          _lastCameraKey = cameraKey;
           // Leave room for the overlays above and the dock below.
           await controller
               .animateCamera(
@@ -434,6 +467,7 @@ class _CommRideNavigationMapViewState extends State<CommRideNavigationMapView> {
               )
               .timeout(_timeout);
         } else if (snapshot != null) {
+          _lastCameraKey = cameraKey;
           await controller
               .animateCamera(
                 CameraUpdate.newCameraPosition(
