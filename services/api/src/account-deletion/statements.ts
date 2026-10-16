@@ -123,6 +123,7 @@ export function accountDeletionStatements(
      SET display_name = ?2,
          callsign = NULL,
          home_area = NULL,
+         username = NULL,
          auth_subject = 'deleted:' || id,
          deleted_at = ?3,
          updated_at = ?3

@@ -7,6 +7,7 @@ import {
   InvalidIdentityTokenError,
 } from '../auth/identity';
 import { errorResponse, jsonResponse } from '../http/json';
+import { normalizeUsername, UsernameTakenError } from './rider-profile';
 import type { RiderRepository } from './rider-repository';
 
 export interface RiderProfileHandlerDependencies {
@@ -19,6 +20,7 @@ interface ProfileInput {
   readonly displayName: string;
   readonly callsign: string | null;
   readonly homeArea: string | null;
+  readonly username?: string | null;
 }
 
 export async function handleRiderProfile(
@@ -85,14 +87,24 @@ export async function handleRiderProfile(
       );
     }
 
-    const profile = await dependencies.riderRepository.upsertProfile({
-      newRiderId:
-        dependencies.idFactory?.() ?? crypto.randomUUID(),
-      authSubject,
-      displayName: inputResult.value.displayName,
-      callsign: inputResult.value.callsign,
-      homeArea: inputResult.value.homeArea,
-    });
+    let profile;
+    try {
+      profile = await dependencies.riderRepository.upsertProfile({
+        newRiderId: dependencies.idFactory?.() ?? crypto.randomUUID(),
+        authSubject,
+        displayName: inputResult.value.displayName,
+        callsign: inputResult.value.callsign,
+        homeArea: inputResult.value.homeArea,
+        ...(inputResult.value.username === undefined
+          ? {}
+          : { username: inputResult.value.username }),
+      });
+    } catch (error) {
+      if (error instanceof UsernameTakenError) {
+        return errorResponse('username_taken', error.message, 409, requestId);
+      }
+      throw error;
+    }
 
     return jsonResponse({ rider: profile }, 200, requestId);
   }
@@ -141,11 +153,29 @@ async function readProfileInput(
     };
   }
 
+  let username: string | null | undefined;
+  if (body.username === null) {
+    username = null;
+  } else if (body.username !== undefined) {
+    username =
+      typeof body.username === 'string'
+        ? normalizeUsername(body.username)
+        : null;
+    if (username == null) {
+      return {
+        error:
+          'username must be 3-20 lowercase letters, digits, "_" or ".", ' +
+          'starting with a letter.',
+      };
+    }
+  }
+
   return {
     value: {
       displayName,
       callsign,
       homeArea,
+      ...(username === undefined ? {} : { username }),
     },
   };
 }

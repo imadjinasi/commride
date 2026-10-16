@@ -2,7 +2,10 @@ import type { ActiveRideGateway } from '../active-ride/gateway';
 import { authenticateRider } from '../auth/authenticated-rider';
 import type { IdentityVerifier } from '../auth/identity';
 import { errorResponse, jsonResponse } from '../http/json';
-import type { RiderProfile } from '../riders/rider-profile';
+import {
+  normalizeUsername,
+  type RiderProfile,
+} from '../riders/rider-profile';
 import type { RiderRepository } from '../riders/rider-repository';
 import type { RideSosRepository } from '../ride-sos/repository';
 import type { RidePushNotifier } from '../push/notifier';
@@ -221,7 +224,8 @@ async function inviteClubMember(
     );
   }
 
-  const target = await dependencies.riderRepository.findById(
+  const target = await findInvitee(
+    dependencies.riderRepository,
     inputResult.value.riderId,
   );
   if (target == null) {
@@ -400,7 +404,8 @@ async function inviteRideMember(
     );
   }
 
-  const target = await dependencies.riderRepository.findById(
+  const target = await findInvitee(
+    dependencies.riderRepository,
     inputResult.value.riderId,
   );
   if (target == null) {
@@ -1133,4 +1138,19 @@ function matchRoute(pathname: string): MatchedRoute | null {
     default:
       return null;
   }
+}
+
+/** Invitations accept a Rider ID or a username ("@imad"). */
+async function findInvitee(
+  riders: RiderRepository,
+  idOrUsername: string,
+): Promise<RiderProfile | null> {
+  const byId = await riders.findById(idOrUsername);
+  if (byId != null) {
+    return byId;
+  }
+  const username = normalizeUsername(idOrUsername);
+  return username == null || riders.findByUsername == null
+    ? null
+    : riders.findByUsername(username);
 }
