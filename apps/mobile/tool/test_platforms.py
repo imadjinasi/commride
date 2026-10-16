@@ -87,6 +87,7 @@ func application() {
         self.assertNotIn("com.google.android.geo.API_KEY", manifest)
         self.assertNotIn("MAPS_API_KEY", manifest)
         self.assertIn('android:screenOrientation="user"', manifest)
+        self.assertIn('android:label="CommRide"', manifest)
         gradle = (self.root / "android/app/build.gradle.kts").read_text()
         self.assertNotIn("MAPS_API_KEY", gradle)
         self.assertNotIn("commRideMapsApiKey", gradle)

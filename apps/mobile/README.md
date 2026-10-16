@@ -134,6 +134,14 @@ flutter build apk --release --dart-define-from-file=pilot-defines.local.json
 flutter build appbundle --release --dart-define-from-file=pilot-defines.local.json
 ```
 
+After `flutter create` and `python tool/configure_platforms.py`, generate the
+CommRide launcher icon and splash (otherwise Flutter's default logo shows):
+
+```bash
+dart run flutter_launcher_icons
+dart run flutter_native_splash:create
+```
+
 Verify the local JSON file remains ignored before staging anything. Do not use
 `git add .` to collect provider setup files.
 

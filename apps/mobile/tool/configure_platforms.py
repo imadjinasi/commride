@@ -263,6 +263,8 @@ def configure_android() -> None:
     # Respect the Rider's Android rotation preference. "user" follows the
     # device-level orientation choice instead of forcing sensor rotation.
     main_activity.set(android_attr("screenOrientation"), "user")
+    # The name under the launcher icon; flutter create uses the package name.
+    application.set(android_attr("label"), "CommRide")
 
     for node in list(application.findall("meta-data")):
         if node.get(android_attr("name")) == "com.google.android.geo.API_KEY":
@@ -354,6 +356,7 @@ def configure_ios() -> None:
 
     with path.open("rb") as handle:
         plist = plistlib.load(handle)
+    plist["CFBundleDisplayName"] = "CommRide"
     plist["NSLocationWhenInUseUsageDescription"] = (
         "CommRide menggunakan lokasi Anda hanya saat Ride aktif untuk "
         "membantu rombongan tetap terkoordinasi."
