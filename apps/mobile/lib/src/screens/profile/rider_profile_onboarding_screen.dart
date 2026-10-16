@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../api/rider_profile_api.dart';
 import '../../models/rider_profile.dart';
+import '../../models/username.dart';
 
 class RiderProfileOnboardingScreen extends StatefulWidget {
   const RiderProfileOnboardingScreen({
@@ -21,6 +22,7 @@ class RiderProfileOnboardingScreen extends StatefulWidget {
 class _RiderProfileOnboardingScreenState
     extends State<RiderProfileOnboardingScreen> {
   final TextEditingController _displayNameController = TextEditingController();
+  final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _callsignController = TextEditingController();
   final TextEditingController _homeAreaController = TextEditingController();
 
@@ -30,6 +32,7 @@ class _RiderProfileOnboardingScreenState
   @override
   void dispose() {
     _displayNameController.dispose();
+    _usernameController.dispose();
     _callsignController.dispose();
     _homeAreaController.dispose();
     super.dispose();
@@ -64,6 +67,20 @@ class _RiderProfileOnboardingScreenState
                     textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
                       labelText: 'Nama tampilan',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _usernameController,
+                    textInputAction: TextInputAction.next,
+                    autocorrect: false,
+                    decoration: const InputDecoration(
+                      labelText: 'Username',
+                      prefixText: '@',
+                      helperText:
+                          'Dipakai teman untuk mengundang Anda. $usernameRules',
+                      helperMaxLines: 2,
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -123,6 +140,14 @@ class _RiderProfileOnboardingScreenState
       return;
     }
 
+    final String? username = normalizeUsername(_usernameController.text);
+    if (username == null) {
+      setState(() {
+        _errorMessage = 'Username belum valid: $usernameRules';
+      });
+      return;
+    }
+
     setState(() {
       _saving = true;
       _errorMessage = null;
@@ -132,6 +157,7 @@ class _RiderProfileOnboardingScreenState
       final RiderProfile profile = await widget.riderProfileApi.saveProfile(
         RiderProfileInput(
           displayName: displayName,
+          username: username,
           callsign: _nullableTrimmed(_callsignController.text),
           homeArea: _nullableTrimmed(_homeAreaController.text),
         ),
@@ -140,6 +166,16 @@ class _RiderProfileOnboardingScreenState
       if (mounted) {
         widget.onSaved(profile);
       }
+    } on RiderProfileApiException catch (error) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _errorMessage = error.code == 'username_taken'
+            ? 'Username @$username sudah dipakai. Coba yang lain.'
+            : 'Profil belum dapat disimpan. Coba lagi.';
+      });
     } catch (_) {
       if (!mounted) {
         return;

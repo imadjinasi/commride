@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../api/account_api.dart';
+import '../../api/rider_profile_api.dart';
 import '../../api/vehicle_api.dart';
 import '../../auth/auth_gateway.dart';
 import '../../models/rider_profile.dart';
+import '../../models/username.dart';
 import '../../models/vehicle_profile.dart';
 import '../../push/ride_push_controller.dart';
 import '../../push/ride_push_messaging.dart';
@@ -15,6 +17,7 @@ import 'vehicle_editor_screen.dart';
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({
     required this.riderProfile,
+    this.riderProfileApi,
     required this.vehicleApi,
     required this.authGateway,
     this.accountEmail,
@@ -25,6 +28,7 @@ class ProfileScreen extends StatefulWidget {
   });
 
   final RiderProfile riderProfile;
+  final RiderProfileApi? riderProfileApi;
   final VehicleApi vehicleApi;
   final AuthGateway authGateway;
   final String? accountEmail;
@@ -38,6 +42,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   late Future<List<VehicleProfile>> _vehiclesFuture;
+  late RiderProfile _profile = widget.riderProfile;
 
   @override
   void initState() {
@@ -47,7 +52,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final RiderProfile profile = widget.riderProfile;
+    final RiderProfile profile = _profile;
 
     return CustomScrollView(
       slivers: <Widget>[
@@ -91,53 +96,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ],
               const SizedBox(height: 20),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
-                  child: Row(
-                    children: <Widget>[
-                      const Icon(Icons.badge_outlined),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              'Rider ID',
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: 4),
-                            SelectableText(
-                              profile.id,
-                              key: const ValueKey<String>('profile-rider-id'),
-                              style: Theme.of(context).textTheme.bodyMedium,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Bagikan ID ini kepada admin Club agar Anda dapat diundang.',
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: 'Salin Rider ID',
-                        onPressed: () async {
-                          await Clipboard.setData(
-                            ClipboardData(text: profile.id),
-                          );
-                          if (!context.mounted) {
-                            return;
-                          }
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Rider ID disalin.')),
-                          );
-                        },
-                        icon: const Icon(Icons.copy_outlined),
-                      ),
-                    ],
-                  ),
-                ),
+              _HandleCard(
+                profile: profile,
+                onEditUsername: widget.riderProfileApi == null
+                    ? null
+                    : _editUsername,
               ),
               const SizedBox(height: 28),
               Row(
@@ -240,6 +203,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _editUsername() async {
+    final RiderProfileApi api = widget.riderProfileApi!;
+    final RiderProfile? updated = await showDialog<RiderProfile>(
+      context: context,
+      builder: (BuildContext context) =>
+          _UsernameDialog(profile: _profile, api: api),
+    );
+    if (updated != null && mounted) {
+      setState(() => _profile = updated);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Username @${updated.username} tersimpan.')),
+      );
+    }
   }
 
   Future<void> _signOut() async {
@@ -494,5 +472,192 @@ class _VehicleLoadError extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// The handle friends use to invite this Rider, with the Rider ID as a
+/// fallback for older invitations.
+class _HandleCard extends StatelessWidget {
+  const _HandleCard({required this.profile, required this.onEditUsername});
+
+  final RiderProfile profile;
+  final Future<void> Function()? onEditUsername;
+
+  @override
+  Widget build(BuildContext context) {
+    final String? username = profile.username;
+    final TextTheme text = Theme.of(context).textTheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                const Icon(Icons.alternate_email),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    username == null ? 'Belum punya username' : '@$username',
+                    key: const ValueKey<String>('profile-username'),
+                    style: text.titleLarge,
+                  ),
+                ),
+                if (username != null)
+                  IconButton(
+                    tooltip: 'Salin username',
+                    onPressed: () => _copy(context, '@$username', 'Username'),
+                    icon: const Icon(Icons.copy_outlined),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              username == null
+                  ? 'Buat username supaya teman mudah mengundang Anda.'
+                  : 'Bagikan username ini agar Anda dapat diundang ke Club '
+                        'atau Ride.',
+              style: text.bodySmall,
+            ),
+            if (onEditUsername != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: () => onEditUsername!(),
+                  child: Text(
+                    username == null ? 'Buat username' : 'Ubah username',
+                  ),
+                ),
+              ),
+            const Divider(),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text('Rider ID', style: text.labelMedium),
+                      SelectableText(
+                        profile.id,
+                        key: const ValueKey<String>('profile-rider-id'),
+                        style: text.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Salin Rider ID',
+                  onPressed: () => _copy(context, profile.id, 'Rider ID'),
+                  icon: const Icon(Icons.copy_outlined, size: 20),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _copy(BuildContext context, String value, String label) async {
+    await Clipboard.setData(ClipboardData(text: value));
+    if (context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('$label disalin.')));
+    }
+  }
+}
+
+class _UsernameDialog extends StatefulWidget {
+  const _UsernameDialog({required this.profile, required this.api});
+
+  final RiderProfile profile;
+  final RiderProfileApi api;
+
+  @override
+  State<_UsernameDialog> createState() => _UsernameDialogState();
+}
+
+class _UsernameDialogState extends State<_UsernameDialog> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.profile.username ?? '',
+  );
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Username'),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        autocorrect: false,
+        decoration: InputDecoration(
+          prefixText: '@',
+          helperText: usernameRules,
+          helperMaxLines: 2,
+          errorText: _error,
+          border: const OutlineInputBorder(),
+        ),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.of(context).pop(),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          onPressed: _saving ? null : _save,
+          child: Text(_saving ? 'Menyimpan…' : 'Simpan'),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _save() async {
+    final String? username = normalizeUsername(_controller.text);
+    if (username == null) {
+      setState(() => _error = 'Belum valid. $usernameRules');
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      final RiderProfile updated = await widget.api.saveProfile(
+        RiderProfileInput(
+          displayName: widget.profile.displayName,
+          callsign: widget.profile.callsign,
+          homeArea: widget.profile.homeArea,
+          username: username,
+        ),
+      );
+      if (mounted) Navigator.of(context).pop(updated);
+    } on RiderProfileApiException catch (error) {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _error = error.code == 'username_taken'
+              ? '@$username sudah dipakai. Coba yang lain.'
+              : 'Belum dapat disimpan. Coba lagi.';
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _error = 'Belum dapat disimpan. Periksa koneksi.';
+        });
+      }
+    }
   }
 }

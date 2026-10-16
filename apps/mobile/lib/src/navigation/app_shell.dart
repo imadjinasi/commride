@@ -8,6 +8,7 @@ import '../api/club_ride_api.dart';
 import '../api/account_api.dart';
 import '../api/notification_api.dart';
 import '../api/push_token_api.dart';
+import '../api/rider_profile_api.dart';
 import '../api/ride_briefing_api.dart';
 import '../api/ride_comms_api.dart';
 import '../api/ride_recap_api.dart';
@@ -35,6 +36,7 @@ class AppShell extends StatefulWidget {
   const AppShell({
     required this.config,
     required this.riderProfile,
+    this.riderProfileApi,
     required this.vehicleApi,
     required this.clubRideApi,
     required this.checkpointApi,
@@ -56,6 +58,7 @@ class AppShell extends StatefulWidget {
 
   final AppConfig config;
   final RiderProfile riderProfile;
+  final RiderProfileApi? riderProfileApi;
   final VehicleApi vehicleApi;
   final ClubRideApi clubRideApi;
   final CheckpointApi checkpointApi;
@@ -340,6 +343,7 @@ class _AppShellState extends State<AppShell> {
       ),
       ProfileScreen(
         riderProfile: widget.riderProfile,
+        riderProfileApi: widget.riderProfileApi,
         vehicleApi: widget.vehicleApi,
         authGateway: widget.authGateway,
         accountEmail: widget.accountEmail,

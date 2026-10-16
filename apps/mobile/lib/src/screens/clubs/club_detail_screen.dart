@@ -467,8 +467,9 @@ class _ClubInviteDialogState extends State<_ClubInviteDialog> {
           TextField(
             controller: _riderIdController,
             decoration: const InputDecoration(
-              labelText: 'Rider ID',
-              helperText: 'Minta Rider membuka Profile → Rider ID.',
+              labelText: 'Username atau Rider ID',
+              hintText: '@budi',
+              helperText: 'Lihat di Profile Rider yang diundang.',
               border: OutlineInputBorder(),
             ),
           ),

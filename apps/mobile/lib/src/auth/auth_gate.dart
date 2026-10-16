@@ -197,6 +197,7 @@ class _RiderProfileGateState extends State<_RiderProfileGate> {
         return AppShell(
           config: widget.config,
           riderProfile: profile,
+          riderProfileApi: widget.riderProfileApi,
           vehicleApi: widget.vehicleApi,
           clubRideApi: widget.clubRideApi,
           checkpointApi: widget.checkpointApi,

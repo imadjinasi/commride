@@ -95,9 +95,11 @@ class HttpRiderProfileApi implements RiderProfileApi {
     if (error is Map<String, Object?>) {
       final Object? message = error['message'];
       if (message is String && message.isNotEmpty) {
+        final Object? code = error['code'];
         return RiderProfileApiException(
           statusCode: statusCode,
           message: message,
+          code: code is String ? code : null,
         );
       }
     }
