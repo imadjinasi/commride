@@ -220,10 +220,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Publish Briefing'), findsOneWidget);
+    expect(find.text('Terbitkan Briefing'), findsOneWidget);
     expect(find.textContaining('Fuel One'), findsOneWidget);
 
-    await tester.tap(find.text('Publish Briefing'));
+    await tester.tap(find.text('Terbitkan Briefing'));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'Fuel before departure.');
@@ -245,7 +245,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Publish Briefing'));
+    await tester.tap(find.text('Terbitkan Briefing'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Batal'));
     await tester.pumpAndSettle();
@@ -289,7 +289,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.textContaining('RoutePlan sudah berubah setelah Briefing'),
+      find.textContaining('Rute sudah berubah setelah Briefing'),
       findsOneWidget,
     );
     expect(find.text('Ready · Sudah dibaca'), findsNothing);

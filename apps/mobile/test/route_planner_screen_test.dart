@@ -135,12 +135,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('RoutePlan revision 3'), findsOneWidget);
+    expect(find.text('Rute versi 3'), findsOneWidget);
     expect(find.text('130 km · 2 j 30 mnt'), findsOneWidget);
     expect(find.text('Fuel One'), findsOneWidget);
     expect(find.text('Atur Ride plan'), findsOneWidget);
     expect(find.byType(RoutePlanMapView), findsOneWidget);
-    expect(find.text('Simpan RoutePlan'), findsNothing);
+    expect(find.text('Simpan rute'), findsNothing);
   });
 
   testWidgets('new plan starts with endpoint stage instead of all controls', (
@@ -153,7 +153,7 @@ void main() {
 
     expect(find.text('Pilih titik & mode'), findsOneWidget);
     expect(find.text('Atur Ride plan'), findsNothing);
-    expect(find.text('Simpan RoutePlan'), findsNothing);
+    expect(find.text('Simpan rute'), findsNothing);
   });
 
   testWidgets('failed recalculation preserves the last valid Stop', (

@@ -8,6 +8,8 @@ import '../../auth/auth_gateway.dart';
 import '../../models/rider_profile.dart';
 import '../../models/username.dart';
 import '../../models/vehicle_profile.dart';
+import '../../theme/appearance.dart';
+import '../../theme/commride_theme.dart';
 import '../../push/ride_push_controller.dart';
 import '../../push/ride_push_messaging.dart';
 import '../../widgets/privacy_policy_link.dart';
@@ -56,7 +58,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return CustomScrollView(
       slivers: <Widget>[
-        const SliverAppBar.large(title: Text('Profile')),
+        const SliverToBoxAdapter(child: SizedBox(height: CommRideSpacing.sm)),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
           sliver: SliverList.list(
@@ -165,6 +167,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _RideNotificationCard(controller: widget.ridePushController!),
                 const SizedBox(height: 24),
               ],
+              const _AppearanceCard(),
+              const SizedBox(height: 24),
               const Divider(),
               const SizedBox(height: 12),
               OutlinedButton.icon(
@@ -444,7 +448,7 @@ class _EmptyVehicles extends StatelessWidget {
         padding: const EdgeInsets.all(18),
         child: Text(
           'Belum ada kendaraan. Tambahkan kendaraan agar Ride nanti dapat '
-          'menggunakan informasi jenis kendaraan dan safe range BBM.',
+          'menggunakan informasi jenis kendaraan dan jarak aman BBM.',
           style: Theme.of(context).textTheme.bodyLarge,
         ),
       ),
@@ -659,5 +663,53 @@ class _UsernameDialogState extends State<_UsernameDialog> {
         });
       }
     }
+  }
+}
+
+/// Terang / Gelap / Ikut HP. Hidden when no controller is provided (tests).
+class _AppearanceCard extends StatelessWidget {
+  const _AppearanceCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final AppearanceController? appearance = AppearanceScope.maybeOf(context);
+    if (appearance == null) {
+      return const SizedBox.shrink();
+    }
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text('Tampilan', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 12),
+            SegmentedButton<ThemeMode>(
+              showSelectedIcon: false,
+              segments: const <ButtonSegment<ThemeMode>>[
+                ButtonSegment<ThemeMode>(
+                  value: ThemeMode.system,
+                  icon: Icon(Icons.brightness_auto_outlined),
+                  label: Text('Ikut HP'),
+                ),
+                ButtonSegment<ThemeMode>(
+                  value: ThemeMode.light,
+                  icon: Icon(Icons.light_mode_outlined),
+                  label: Text('Terang'),
+                ),
+                ButtonSegment<ThemeMode>(
+                  value: ThemeMode.dark,
+                  icon: Icon(Icons.dark_mode_outlined),
+                  label: Text('Gelap'),
+                ),
+              ],
+              selected: <ThemeMode>{appearance.mode},
+              onSelectionChanged: (Set<ThemeMode> selection) =>
+                  appearance.setMode(selection.first),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

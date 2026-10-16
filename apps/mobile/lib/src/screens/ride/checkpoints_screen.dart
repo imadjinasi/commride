@@ -76,7 +76,7 @@ class _CheckpointsScreenState extends State<CheckpointsScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'RoutePlan revision ${view.routePlanRevision}',
+                      'Rute versi ${view.routePlanRevision}',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 12),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../formatting/ride_dates.dart';
 import '../../active_ride/active_ride_runtime.dart';
 import '../../api/checkpoint_api.dart';
 import '../../api/club_ride_api.dart';
@@ -135,14 +136,14 @@ class _RideDetailScreenState extends State<RideDetailScreen> {
               FilledButton.icon(
                 onPressed: _working ? null : _openActiveRide,
                 icon: const Icon(Icons.navigation),
-                label: const Text('Buka Active Ride'),
+                label: const Text('Buka Ride berjalan'),
               )
             else if (ride.status == RideStatus.completed &&
                 widget.rideRecapApi != null)
               FilledButton.icon(
                 onPressed: _working ? null : _openRecap,
                 icon: const Icon(Icons.summarize_outlined),
-                label: const Text('Lihat Ride Recap'),
+                label: const Text('Lihat ringkasan Ride'),
               )
             else if (isLeader && ride.status == RideStatus.draft)
               FilledButton.icon(
@@ -178,7 +179,7 @@ class _RideDetailScreenState extends State<RideDetailScreen> {
                       SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Active Ride belum tersedia pada konfigurasi build ini.',
+                          'Fitur riding belum tersedia di versi aplikasi ini.',
                         ),
                       ),
                     ],
@@ -201,9 +202,9 @@ class _RideDetailScreenState extends State<RideDetailScreen> {
                       title: Text(
                         canEditRoute
                             ? ride.status == RideStatus.active
-                                  ? 'Ubah RoutePlan'
-                                  : 'Susun RoutePlan'
-                            : 'Lihat RoutePlan',
+                                  ? 'Ubah rute'
+                                  : 'Susun rute'
+                            : 'Lihat rute',
                       ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: _working
@@ -493,7 +494,7 @@ class _RideDetailScreenState extends State<RideDetailScreen> {
       builder: (BuildContext context) => AlertDialog(
         title: const Text('Akhiri Ride?'),
         content: const Text(
-          'Live tracking akan dihentikan untuk Ride ini dan recap mulai diproses. '
+          'Berbagi lokasi dihentikan untuk Ride ini dan ringkasan mulai disiapkan. '
           'Pastikan kondisi rombongan sudah aman.',
         ),
         actions: <Widget>[
@@ -524,7 +525,7 @@ class _RideDetailScreenState extends State<RideDetailScreen> {
       builder: (BuildContext context) => AlertDialog(
         title: const Text('End Ride?'),
         content: const Text(
-          'Ride akan ditandai Completed dan tracking Active Ride akan '
+          'Ride akan ditandai selesai dan berbagi lokasi akan '
           'dihentikan. Pastikan rombongan memang sudah selesai.',
         ),
         actions: <Widget>[
@@ -749,11 +750,7 @@ class _RideInviteDialogState extends State<_RideInviteDialog> {
   }
 }
 
-String _formatDateTime(DateTime value) {
-  String two(int number) => number.toString().padLeft(2, '0');
-  return '${two(value.day)}/${two(value.month)}/${value.year} · '
-      '${two(value.hour)}:${two(value.minute)}';
-}
+String _formatDateTime(DateTime value) => formatRideDateTime(value);
 
 /// Club members can see a Club's Rides, but only participants can open them.
 /// Say so instead of offering actions that cannot work.
@@ -783,7 +780,7 @@ class _NotParticipantNotice extends StatelessWidget {
             const SizedBox(height: 8),
             const Text(
               'Minta Leader mengundang Anda ke Ride ini. Bagikan Rider ID '
-              'Anda dari Profile → Rider ID.',
+              'Anda dari Profil → Username.',
             ),
           ],
         ),

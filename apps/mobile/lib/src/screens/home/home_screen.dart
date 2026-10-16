@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../formatting/ride_dates.dart';
 import '../../api/club_ride_api.dart';
 import '../../models/club_ride.dart';
 import '../../theme/commride_theme.dart';
@@ -188,11 +189,9 @@ class _HomeContent extends StatelessWidget {
         CommRideSpacing.xl,
       ),
       children: <Widget>[
-        Text('Home', style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: CommRideSpacing.md),
         if (active != null) ...<Widget>[
           _PriorityRideCard(
-            title: 'Active Ride',
+            title: 'Ride berjalan',
             item: active,
             icon: Icons.navigation,
             emphasized: true,
@@ -295,7 +294,7 @@ class _PriorityRideCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color background = emphasized
         ? Theme.of(context).colorScheme.primary
-        : Colors.white;
+        : Theme.of(context).colorScheme.surface;
     final Color foreground = emphasized
         ? Theme.of(context).colorScheme.onPrimary
         : Theme.of(context).colorScheme.onSurface;
@@ -405,8 +404,4 @@ class _RideWithClub {
   final RideListItem rideItem;
 }
 
-String _formatDateTime(DateTime value) {
-  String two(int number) => number.toString().padLeft(2, '0');
-  return '${two(value.day)}/${two(value.month)} · '
-      '${two(value.hour)}:${two(value.minute)}';
-}
+String _formatDateTime(DateTime value) => formatRideDateTime(value);

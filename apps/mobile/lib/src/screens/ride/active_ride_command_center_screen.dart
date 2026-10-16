@@ -67,12 +67,12 @@ class _ActiveRideCommandCenterScreenState
 
             if (snapshot.hasError || snapshot.data == null) {
               return Scaffold(
-                appBar: AppBar(title: const Text('Active Ride')),
+                appBar: AppBar(title: const Text('Ride berjalan')),
                 body: const SafeArea(
                   minimum: EdgeInsets.all(24),
                   child: Center(
                     child: Text(
-                      'Ruang Active Ride belum dapat dihubungkan. '
+                      'Ruang Ride belum dapat dihubungkan. '
                       'Periksa koneksi lalu coba lagi.',
                       textAlign: TextAlign.center,
                     ),
@@ -98,7 +98,7 @@ class _ActiveRideCommandCenterScreenState
             }
 
             return Scaffold(
-              appBar: AppBar(title: const Text('Active Ride')),
+              appBar: AppBar(title: const Text('Ride berjalan')),
               body: SafeArea(
                 minimum: const EdgeInsets.all(20),
                 child: ListView(
@@ -109,8 +109,8 @@ class _ActiveRideCommandCenterScreenState
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Satu ruang realtime dipakai bersama untuk tracking, '
-                      'Live Group, Quick Actions, Comms, dan SOS.',
+                      'Lokasi, rombongan, aksi cepat, pesan, dan SOS '
+                      'memakai satu koneksi yang sama.',
                     ),
                     const SizedBox(height: 20),
                     FilledButton.icon(
@@ -123,20 +123,20 @@ class _ActiveRideCommandCenterScreenState
                       onPressed: () => _openLiveGroup(runtime),
                       icon: const Icon(Icons.map_outlined),
                       label: Text(
-                        widget.mapsEnabled ? 'Live Group · Map' : 'Live Group',
+                        widget.mapsEnabled ? 'Rombongan · Peta' : 'Rombongan',
                       ),
                     ),
                     const SizedBox(height: 10),
                     OutlinedButton.icon(
                       onPressed: () => _openQuickActions(runtime),
                       icon: const Icon(Icons.bolt_outlined),
-                      label: const Text('Quick Actions'),
+                      label: const Text('Aksi cepat'),
                     ),
                     const SizedBox(height: 10),
                     OutlinedButton.icon(
                       onPressed: () => _openComms(runtime),
                       icon: const Icon(Icons.forum_outlined),
-                      label: const Text('Comms'),
+                      label: const Text('Pesan'),
                     ),
                     const SizedBox(height: 18),
                     ListenableBuilder(

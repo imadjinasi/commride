@@ -37,7 +37,7 @@ class _ActiveRideTrackingScreenState extends State<ActiveRideTrackingScreen> {
     final RideLocationSessionState state = widget.controller.state;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Active Ride')),
+      appBar: AppBar(title: const Text('Ride berjalan')),
       body: SafeArea(
         minimum: const EdgeInsets.all(20),
         child: ListView(
@@ -69,13 +69,13 @@ class _ActiveRideTrackingScreenState extends State<ActiveRideTrackingScreen> {
                     ? _confirmStartTracking
                     : null,
                 icon: const Icon(Icons.location_searching),
-                label: const Text('Aktifkan tracking'),
+                label: const Text('Bagikan lokasi'),
               ),
             if (state.isTracking)
               OutlinedButton.icon(
                 onPressed: widget.controller.stopTracking,
                 icon: const Icon(Icons.location_off_outlined),
-                label: const Text('Hentikan tracking'),
+                label: const Text('Berhenti bagikan lokasi'),
               ),
             if (state.phase == RideLocationSessionPhase.denied) ...<Widget>[
               const SizedBox(height: 12),
@@ -165,11 +165,11 @@ class _TrackingStatusCard extends StatelessWidget {
       RideLocationSessionPhase.permissionRequired => (
         _TrackingTone.waiting,
         'Menunggu izin lokasi',
-        'CommRide hanya meminta izin untuk sesi Active Ride.',
+        'CommRide hanya meminta izin untuk Ride yang sedang berjalan.',
       ),
       RideLocationSessionPhase.starting => (
         _TrackingTone.waiting,
-        'Memulai tracking',
+        'Mulai membagikan lokasi',
         'Menghubungkan lokasi perangkat ke ruang Ride.',
       ),
       RideLocationSessionPhase.active => (
@@ -184,7 +184,7 @@ class _TrackingStatusCard extends StatelessWidget {
       ),
       RideLocationSessionPhase.stopping => (
         _TrackingTone.waiting,
-        'Menghentikan tracking',
+        'Menghentikan berbagi lokasi',
         'Menutup lokasi perangkat dan koneksi realtime.',
       ),
       RideLocationSessionPhase.stoppedByRideEnd => (

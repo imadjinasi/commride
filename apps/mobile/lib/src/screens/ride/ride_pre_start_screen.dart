@@ -70,8 +70,8 @@ class _RidePreStartScreenState extends State<RidePreStartScreen> {
                         padding: EdgeInsets.all(16),
                         child: Text(
                           'Start Ride tidak menyalakan GPS Rider lain secara '
-                          'otomatis. Setiap Rider tetap mengaktifkan tracking '
-                          'secara eksplisit dari Active Ride.',
+                          'otomatis. Setiap Rider tetap menyalakan berbagi lokasi '
+                          'sendiri dari layar riding.',
                         ),
                       ),
                     ),
@@ -151,7 +151,7 @@ class _BriefingReadinessCard extends StatelessWidget {
             if (!view!.routePlanIsCurrent) ...<Widget>[
               const SizedBox(height: 10),
               const Text(
-                'RoutePlan sudah berubah setelah Briefing dipublikasikan. '
+                'Rute sudah berubah setelah Briefing dipublikasikan. '
                 'Sebaiknya publish Briefing baru sebelum berangkat.',
               ),
             ],

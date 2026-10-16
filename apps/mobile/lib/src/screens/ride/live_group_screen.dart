@@ -396,20 +396,20 @@ class _ConnectionCard extends StatelessWidget {
 
     if (state.hasEnded) {
       title = 'Ride selesai';
-      detail = 'Live Group sudah ditutup. Posisi terakhir tidak dianggap live.';
+      detail = 'Rombongan sudah ditutup. Posisi terakhir tidak dianggap live.';
       icon = Icons.flag_outlined;
     } else {
       switch (state.connectionState) {
         case ActiveRideRealtimeConnectionState.connected:
-          title = 'Live Group terhubung';
+          title = 'Rombongan terhubung';
           detail = 'Status Rider diperbarui dari ruang Ride.';
           icon = Icons.link;
         case ActiveRideRealtimeConnectionState.connecting:
-          title = 'Menghubungkan Live Group';
+          title = 'Menghubungkan rombongan';
           detail = 'Menunggu koneksi realtime.';
           icon = Icons.sync;
         case ActiveRideRealtimeConnectionState.disconnected:
-          title = 'Live Group terputus';
+          title = 'Rombongan terputus';
           detail =
               'Posisi yang terlihat adalah data terakhir dengan timestamp.';
           icon = Icons.link_off;

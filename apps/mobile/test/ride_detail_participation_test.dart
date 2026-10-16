@@ -63,7 +63,7 @@ void main() {
     await tester.pumpWidget(_detail(null));
 
     expect(find.text('Anda belum terdaftar di Ride ini'), findsOneWidget);
-    expect(find.text('Buka Active Ride'), findsNothing);
+    expect(find.text('Buka Ride berjalan'), findsNothing);
   });
 
   testWidgets('participant of an Active Ride can open it', (
@@ -80,7 +80,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Buka Active Ride'), findsOneWidget);
+    expect(find.text('Buka Ride berjalan'), findsOneWidget);
     expect(find.text('Anda belum terdaftar di Ride ini'), findsNothing);
   });
 }

@@ -345,14 +345,14 @@ class _ActiveRideNavigationScreenState
           value: 'comms',
           child: ListTile(
             leading: Icon(Icons.forum_outlined),
-            title: Text('Comms'),
+            title: Text('Pesan'),
           ),
         ),
         const PopupMenuItem<String>(
           value: 'tracking',
           child: ListTile(
             leading: Icon(Icons.my_location),
-            title: Text('Pengaturan tracking'),
+            title: Text('Pengaturan lokasi'),
           ),
         ),
         const PopupMenuItem<String>(
@@ -519,9 +519,7 @@ class _ActiveRideNavigationScreenState
             ),
             onPressed: _preparing ? null : _prepareNavigation,
             icon: const Icon(Icons.navigation),
-            label: Text(
-              _preparing ? 'Menyiapkan navigasi…' : 'Mulai navigasi & tracking',
-            ),
+            label: Text(_preparing ? 'Menyiapkan navigasi…' : 'Mulai navigasi'),
           ),
           const SizedBox(height: CommRideSpacing.xs),
           TextButton(
@@ -567,7 +565,7 @@ class _ActiveRideNavigationScreenState
       );
       if (plan == null) {
         throw const _NavigationPreparationException(
-          'RoutePlan belum tersedia. Susun dan simpan rute sebelum '
+          'Rute belum tersedia. Susun dan simpan rute sebelum '
           'memulai Ride.',
         );
       }
@@ -591,7 +589,7 @@ class _ActiveRideNavigationScreenState
         unawaited(Future<void>.microtask(() => _voice?.join()));
         _preparing = false;
         _guidanceNotice = plan.route.maneuvers.isEmpty
-            ? 'RoutePlan lama belum memiliki instruksi belok. '
+            ? 'Rute lama belum memiliki instruksi belok. '
                   'Simpan ulang rute untuk turn-by-turn lengkap.'
             : null;
       });
@@ -602,12 +600,10 @@ class _ActiveRideNavigationScreenState
     } on _NavigationPreparationException catch (error) {
       _setPreparationError(error.message);
     } on FormatException {
-      _setPreparationError(
-        'Geometry RoutePlan tidak valid. Review dan simpan ulang rute.',
-      );
+      _setPreparationError('Data rute rusak. Buka rute lalu simpan ulang.');
     } catch (_) {
       _setPreparationError(
-        'Navigasi belum dapat disiapkan. RoutePlan lama tetap tidak diubah.',
+        'Navigasi belum dapat disiapkan. Rute lama tetap tidak diubah.',
       );
     }
   }
@@ -626,7 +622,7 @@ class _ActiveRideNavigationScreenState
                 const ListTile(
                   title: Text('Rute saat riding'),
                   subtitle: Text(
-                    'Perubahan rute baru berlaku setelah RoutePlan baru '
+                    'Perubahan rute baru berlaku setelah rute baru '
                     'disimpan. GPS tidak pernah menggantinya otomatis.',
                   ),
                 ),
@@ -646,7 +642,7 @@ class _ActiveRideNavigationScreenState
                 ),
                 ListTile(
                   leading: const Icon(Icons.route_outlined),
-                  title: const Text('Kelola RoutePlan lengkap'),
+                  title: const Text('Kelola rute lengkap'),
                   onTap: () =>
                       Navigator.of(context).pop(RoutePlannerInitialAction.none),
                 ),
@@ -725,7 +721,7 @@ class _ActiveRideNavigationScreenState
         unawaited(Future<void>.microtask(() => _voice?.join()));
         _snapshot = null;
         _guidanceNotice = plan.route.maneuvers.isEmpty
-            ? 'RoutePlan terbaru belum memiliki instruksi belok.'
+            ? 'Rute terbaru belum memiliki instruksi belok.'
             : null;
         _error = null;
       });
@@ -735,16 +731,14 @@ class _ActiveRideNavigationScreenState
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('RoutePlan revision ${plan.revision} diterapkan.'),
-          ),
+          SnackBar(content: Text('Rute versi ${plan.revision} diterapkan.')),
         );
       }
     } on FormatException {
       if (mounted) {
         setState(() {
           _error =
-              'RoutePlan terbaru tidak valid. Rute sebelumnya tidak '
+              'Rute terbaru tidak valid. Rute sebelumnya tidak '
               'diganti di layar navigasi.';
         });
       }
@@ -752,7 +746,7 @@ class _ActiveRideNavigationScreenState
       if (mounted) {
         setState(() {
           _error =
-              'RoutePlan terbaru belum dapat diterapkan. Navigasi tetap '
+              'Rute terbaru belum dapat diterapkan. Navigasi tetap '
               'mempertahankan rute terakhir yang valid.';
         });
       }
@@ -1010,8 +1004,8 @@ class _ActiveRideNavigationScreenState
         builder: (BuildContext context) => AlertDialog(
           title: const Text('Rute Ride tetap dipertahankan'),
           content: const Text(
-            'Hanya Leader atau Navigator yang dapat mengganti shared '
-            'RoutePlan. CommRide akan tetap membantu Anda kembali ke rute '
+            'Hanya Leader atau Navigator yang dapat mengganti rute '
+            'bersama. CommRide akan tetap membantu Anda kembali ke rute '
             'utama.',
           ),
           actions: <Widget>[
@@ -1106,8 +1100,8 @@ class _ActiveRideNavigationScreenState
         SnackBar(
           content: Text(
             broadcastOk
-                ? 'RoutePlan baru disimpan untuk Ride.'
-                : 'RoutePlan baru tersimpan, tetapi broadcast realtime '
+                ? 'Rute baru disimpan untuk Ride.'
+                : 'Rute baru tersimpan, tetapi kiriman ke rombongan '
                       'sedang terganggu.',
           ),
         ),
@@ -1120,7 +1114,7 @@ class _ActiveRideNavigationScreenState
       if (mounted) {
         setState(() {
           _error =
-              'Rute baru belum dapat dihitung. RoutePlan lama tetap '
+              'Rute baru belum dapat dihitung. Rute lama tetap '
               'dipertahankan.';
         });
       }
@@ -1141,7 +1135,7 @@ class _ActiveRideNavigationScreenState
             const ListTile(
               title: Text('Kandidat rute baru'),
               subtitle: Text(
-                'RoutePlan Ride belum berubah. Pilih kandidat untuk '
+                'Rute Ride belum berubah. Pilih kandidat untuk '
                 'ditinjau.',
               ),
             ),
@@ -1173,7 +1167,7 @@ class _ActiveRideNavigationScreenState
     final bool? result = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) => AlertDialog(
-        title: const Text('Ganti RoutePlan Ride?'),
+        title: const Text('Ganti rute Ride?'),
         content: Text(
           'Rute baru: ${_formatDistance(route.distanceMeters.toDouble())}, '
           '${_formatDuration(route.durationSeconds)}.'

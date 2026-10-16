@@ -48,7 +48,7 @@ Future<void> _startRiding(WidgetTester tester, Harness h) async {
     MaterialApp(theme: CommRideTheme.light(), home: h.screen()),
   );
   await _settle(tester);
-  await tester.tap(find.text('Mulai navigasi & tracking'));
+  await tester.tap(find.text('Mulai navigasi'));
   await _settle(tester);
   h.groupSnapshot();
   h.gps(routePoints.first);

@@ -43,7 +43,7 @@ class RoutePlanMapView extends StatelessWidget {
               Expanded(
                 child: Text(
                   styleUrl == null
-                      ? 'Peta RoutePlan belum dikonfigurasi pada build ini. '
+                      ? 'Peta belum tersedia di versi aplikasi ini. '
                             'Pilihan rute tetap tersedia sebagai daftar.'
                       : 'Geometry rute belum dapat ditampilkan pada peta. '
                             'Pilihan daftar tetap tersedia.',

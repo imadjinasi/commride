@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../formatting/ride_dates.dart';
 import '../../api/club_ride_api.dart';
 import '../../models/club_ride.dart';
 
@@ -177,8 +178,4 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
   }
 }
 
-String _formatDeparture(DateTime value) {
-  String two(int number) => number.toString().padLeft(2, '0');
-  return '${two(value.day)}/${two(value.month)}/${value.year} · '
-      '${two(value.hour)}:${two(value.minute)}';
-}
+String _formatDeparture(DateTime value) => formatRideDateTime(value);

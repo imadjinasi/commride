@@ -17,6 +17,7 @@ import 'src/api/http_ride_sos_api.dart';
 import 'src/api/http_route_planner_api.dart';
 import 'src/api/http_vehicle_api.dart';
 import 'src/app.dart';
+import 'src/theme/appearance.dart';
 import 'src/auth/firebase_auth_gateway.dart';
 import 'src/api/push_token_api.dart';
 import 'src/push/firebase_ride_push_messaging.dart';
@@ -103,8 +104,11 @@ Future<void> main() async {
       authGateway: authGateway,
     );
 
+    final AppearanceController appearance = await AppearanceController.load();
+
     runApp(
       CommRideApp(
+        appearance: appearance,
         config: config,
         authGateway: authGateway,
         riderProfileApi: riderProfileApi,

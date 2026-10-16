@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../formatting/ride_dates.dart';
 import '../../api/ride_briefing_api.dart';
 import '../../api/route_planner_api.dart';
 import '../../models/club_ride.dart';
@@ -39,7 +40,7 @@ class _RideBriefingScreenState extends State<RideBriefingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Ride Briefing')),
+      appBar: AppBar(title: const Text('Briefing')),
       body: SafeArea(
         minimum: const EdgeInsets.fromLTRB(20, 12, 20, 28),
         child: FutureBuilder<_BriefingState>(
@@ -86,7 +87,7 @@ class _RideBriefingScreenState extends State<RideBriefingScreen> {
             const Icon(Icons.route_outlined, size: 42),
             const SizedBox(height: 14),
             const Text(
-              'Simpan RoutePlan terlebih dahulu sebelum membuat Briefing.',
+              'Simpan rute terlebih dahulu sebelum membuat Briefing.',
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
@@ -118,7 +119,7 @@ class _RideBriefingScreenState extends State<RideBriefingScreen> {
               ? null
               : () => _publishBriefing(currentNotes: widget.ride.notes),
           icon: const Icon(Icons.campaign_outlined),
-          label: Text(_working ? 'Mempublikasikan…' : 'Publish Briefing'),
+          label: Text(_working ? 'Mempublikasikan…' : 'Terbitkan Briefing'),
         ),
       ],
     );
@@ -158,7 +159,7 @@ class _RideBriefingScreenState extends State<RideBriefingScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'RoutePlan sudah berubah setelah Briefing ini '
+                      'Rute sudah berubah setelah Briefing ini '
                       'dipublikasikan. Rider tidak dapat menandai Ready '
                       'sampai Leader mempublikasikan Briefing baru.',
                       style: Theme.of(context).textTheme.bodyMedium,
@@ -242,7 +243,7 @@ class _RideBriefingScreenState extends State<RideBriefingScreen> {
             label: Text(
               view.routePlanIsCurrent
                   ? 'Perbarui Briefing'
-                  : 'Publish Briefing Baru',
+                  : 'Terbitkan Briefing baru',
             ),
           ),
         ],
@@ -321,7 +322,7 @@ class _RideBriefingScreenState extends State<RideBriefingScreen> {
 
       if (error.code == 'briefing_stale') {
         _showMessage(
-          'RoutePlan sudah berubah. Leader perlu publish Briefing baru.',
+          'Rute sudah berubah. Leader perlu menerbitkan Briefing baru.',
         );
       } else {
         _showMessage('Briefing belum dapat diperbarui.');
@@ -389,7 +390,7 @@ class _BriefingNotesDialogState extends State<_BriefingNotesDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Publish Briefing'),
+      title: const Text('Terbitkan Briefing'),
       content: TextField(
         controller: _controller,
         maxLines: 5,
@@ -560,8 +561,4 @@ String _formatDuration(int seconds) {
   return '$hours j $remainder mnt';
 }
 
-String _formatDateTime(DateTime value) {
-  String two(int number) => number.toString().padLeft(2, '0');
-  return '${two(value.day)}/${two(value.month)}/${value.year} · '
-      '${two(value.hour)}:${two(value.minute)}';
-}
+String _formatDateTime(DateTime value) => formatRideDateTime(value);

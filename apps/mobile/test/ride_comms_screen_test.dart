@@ -283,7 +283,7 @@ void main() {
 
     expect(find.text('Ride selesai dengan aman.'), findsWidgets);
     expect(
-      find.textContaining('Riwayat Comms tetap dapat dibaca'),
+      find.textContaining('Riwayat pesan tetap dapat dibaca'),
       findsOneWidget,
     );
     expect(find.byTooltip('Kirim pesan'), findsNothing);

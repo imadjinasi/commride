@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../formatting/ride_dates.dart';
 import '../../api/ride_recap_api.dart';
 import '../../models/ride_recap.dart';
 
@@ -29,7 +30,7 @@ class _RideRecapScreenState extends State<RideRecapScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Ride Recap')),
+      appBar: AppBar(title: const Text('Ringkasan Ride')),
       body: FutureBuilder<RideRecap>(
         future: _recapFuture,
         builder: (BuildContext context, AsyncSnapshot<RideRecap> snapshot) {
@@ -45,7 +46,7 @@ class _RideRecapScreenState extends State<RideRecapScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     const Text(
-                      'Ride Recap belum dapat dimuat.',
+                      'Ringkasan Ride belum dapat dimuat.',
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 12),
@@ -200,7 +201,7 @@ class _PlannedRouteCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'RoutePlan revision ${route!.revision}',
+              'Rute versi ${route!.revision}',
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
@@ -312,12 +313,7 @@ String _distance(int meters) {
   return '${(meters / 1000).toStringAsFixed(1)} km';
 }
 
-String _dateTime(DateTime value) {
-  final DateTime local = value.toLocal();
-  String two(int number) => number.toString().padLeft(2, '0');
-  return '${two(local.day)}/${two(local.month)}/${local.year} · '
-      '${two(local.hour)}:${two(local.minute)}';
-}
+String _dateTime(DateTime value) => formatRideDateTime(value.toLocal());
 
 String _incidentState(String state) {
   return switch (state) {

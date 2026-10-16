@@ -169,7 +169,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Live Group terhubung'), findsOneWidget);
+    expect(find.text('Rombongan terhubung'), findsOneWidget);
     // Offline and stale Riders are listed first; the live Leader follows.
     await tester.scrollUntilVisible(
       find.text('Leader One'),
@@ -435,7 +435,7 @@ void main() {
     expect(find.text('Offline'), findsWidgets);
     expect(find.text('Live'), findsOneWidget);
     expect(
-      find.widgetWithText(FloatingActionButton, 'Quick Actions'),
+      find.widgetWithText(FloatingActionButton, 'Aksi cepat'),
       findsNothing,
     );
 

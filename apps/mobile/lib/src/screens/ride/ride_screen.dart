@@ -57,52 +57,49 @@ class _RideScreenState extends State<RideScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: CustomScrollView(
-        slivers: <Widget>[
-          SliverAppBar.large(
-            title: const Text('Ride'),
-            actions: <Widget>[
-              IconButton(
-                tooltip: 'Muat ulang',
-                onPressed: _refresh,
-                icon: const Icon(Icons.refresh),
-              ),
-            ],
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
-            sliver: SliverToBoxAdapter(
-              child: FutureBuilder<_RideOverview>(
-                future: _overviewFuture,
-                builder:
-                    (
-                      BuildContext context,
-                      AsyncSnapshot<_RideOverview> snapshot,
-                    ) {
-                      if (snapshot.connectionState != ConnectionState.done) {
-                        return const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 48),
-                          child: Center(child: CircularProgressIndicator()),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          _refresh();
+          await _overviewFuture;
+        },
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: <Widget>[
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+              sliver: SliverToBoxAdapter(
+                child: FutureBuilder<_RideOverview>(
+                  future: _overviewFuture,
+                  builder:
+                      (
+                        BuildContext context,
+                        AsyncSnapshot<_RideOverview> snapshot,
+                      ) {
+                        if (snapshot.connectionState != ConnectionState.done) {
+                          return const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 48),
+                            child: Center(child: CircularProgressIndicator()),
+                          );
+                        }
+
+                        if (snapshot.hasError) {
+                          return _RideLoadError(onRetry: _refresh);
+                        }
+
+                        final _RideOverview overview =
+                            snapshot.data ?? const _RideOverview.empty();
+
+                        return _RideOverviewContent(
+                          overview: overview,
+                          onCreateRide: _openCreateRide,
+                          onOpenRide: _openRide,
                         );
-                      }
-
-                      if (snapshot.hasError) {
-                        return _RideLoadError(onRetry: _refresh);
-                      }
-
-                      final _RideOverview overview =
-                          snapshot.data ?? const _RideOverview.empty();
-
-                      return _RideOverviewContent(
-                        overview: overview,
-                        onCreateRide: _openCreateRide,
-                        onOpenRide: _openRide,
-                      );
-                    },
+                      },
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -290,7 +287,7 @@ class _RideOverviewContent extends StatelessWidget {
 
   String _sectionTitle(RideStatus status) {
     return switch (status) {
-      RideStatus.active => 'Active Ride',
+      RideStatus.active => 'Ride berjalan',
       RideStatus.published => 'Akan Datang',
       RideStatus.draft => 'Draf',
       RideStatus.completed => 'Riwayat',
@@ -320,7 +317,7 @@ class _CreateRideCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               'Buat Ride lalu susun rute, Stop, dan Checkpoint dari '
-              'Route Planner.',
+              'halaman Rute.',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 14),
@@ -472,7 +469,7 @@ class _CreateRideHint extends StatelessWidget {
             Expanded(
               child: Text(
                 'Hanya Owner atau Admin Club yang dapat membuat Ride. Untuk '
-                'membuat Ride sendiri, buat Club di tab Clubs.',
+                'membuat Ride sendiri, buat Club di menu Club.',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ),

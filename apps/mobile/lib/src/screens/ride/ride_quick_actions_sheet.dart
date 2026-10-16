@@ -56,10 +56,7 @@ class _RideQuickActionsSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(
-              'Quick Actions',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            Text('Aksi cepat', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 4),
             const Text(
               'Kirim kondisi penting ke rombongan tanpa membuka chat.',

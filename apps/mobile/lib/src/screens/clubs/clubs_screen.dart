@@ -68,70 +68,67 @@ class _ClubsScreenState extends State<ClubsScreen> {
         icon: const Icon(Icons.add),
         label: const Text('Buat Club'),
       ),
-      body: CustomScrollView(
-        slivers: <Widget>[
-          SliverAppBar.large(
-            title: const Text('Clubs'),
-            actions: <Widget>[
-              IconButton(
-                tooltip: 'Muat ulang',
-                onPressed: _refresh,
-                icon: const Icon(Icons.refresh),
-              ),
-            ],
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
-            sliver: SliverToBoxAdapter(
-              child: FutureBuilder<List<ClubListItem>>(
-                future: _clubsFuture,
-                builder:
-                    (
-                      BuildContext context,
-                      AsyncSnapshot<List<ClubListItem>> snapshot,
-                    ) {
-                      if (snapshot.connectionState != ConnectionState.done) {
-                        return const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 48),
-                          child: Center(child: CircularProgressIndicator()),
-                        );
-                      }
+      body: RefreshIndicator(
+        onRefresh: () async {
+          _refresh();
+          await _clubsFuture;
+        },
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: <Widget>[
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
+              sliver: SliverToBoxAdapter(
+                child: FutureBuilder<List<ClubListItem>>(
+                  future: _clubsFuture,
+                  builder:
+                      (
+                        BuildContext context,
+                        AsyncSnapshot<List<ClubListItem>> snapshot,
+                      ) {
+                        if (snapshot.connectionState != ConnectionState.done) {
+                          return const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 48),
+                            child: Center(child: CircularProgressIndicator()),
+                          );
+                        }
 
-                      if (snapshot.hasError) {
-                        return _LoadError(onRetry: _refresh);
-                      }
+                        if (snapshot.hasError) {
+                          return _LoadError(onRetry: _refresh);
+                        }
 
-                      final List<ClubListItem> clubs =
-                          snapshot.data ?? const <ClubListItem>[];
-                      if (clubs.isEmpty) {
-                        return const _EmptyClubs();
-                      }
+                        final List<ClubListItem> clubs =
+                            snapshot.data ?? const <ClubListItem>[];
+                        if (clubs.isEmpty) {
+                          return const _EmptyClubs();
+                        }
 
-                      return Column(
-                        children: clubs
-                            .map((ClubListItem item) {
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 10),
-                                child: Card(
-                                  child: ListTile(
-                                    leading: const CircleAvatar(
-                                      child: Icon(Icons.groups_outlined),
+                        return Column(
+                          children: clubs
+                              .map((ClubListItem item) {
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: Card(
+                                    child: ListTile(
+                                      leading: const CircleAvatar(
+                                        child: Icon(Icons.groups_outlined),
+                                      ),
+                                      title: Text(item.club.name),
+                                      subtitle: Text(_subtitle(item)),
+                                      trailing: const Icon(Icons.chevron_right),
+                                      onTap: () => _openClub(item),
                                     ),
-                                    title: Text(item.club.name),
-                                    subtitle: Text(_subtitle(item)),
-                                    trailing: const Icon(Icons.chevron_right),
-                                    onTap: () => _openClub(item),
                                   ),
-                                ),
-                              );
-                            })
-                            .toList(growable: false),
-                      );
-                    },
+                                );
+                              })
+                              .toList(growable: false),
+                        );
+                      },
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

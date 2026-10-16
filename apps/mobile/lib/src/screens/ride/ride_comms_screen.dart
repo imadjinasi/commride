@@ -51,7 +51,7 @@ class _RideCommsScreenState extends State<RideCommsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Comms'),
+        title: const Text('Pesan'),
         actions: <Widget>[
           IconButton(
             tooltip: 'Muat ulang',
@@ -462,7 +462,7 @@ class _ReadOnlyBanner extends StatelessWidget {
             SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Ride selesai. Riwayat Comms tetap dapat dibaca, '
+                'Ride selesai. Riwayat pesan tetap dapat dibaca, '
                 'tetapi pesan baru tidak dapat dikirim.',
               ),
             ),

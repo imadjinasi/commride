@@ -63,14 +63,25 @@ void useRedmi8(WidgetTester tester) {
 
 final GlobalKey _boundary = GlobalKey();
 
-Widget frame(Widget child) {
+Widget frame(Widget child, {bool dark = false}) {
+  ThemeData withRoboto(ThemeData theme) => theme.copyWith(
+    textTheme: theme.textTheme.apply(fontFamily: 'Roboto'),
+    appBarTheme: theme.appBarTheme.copyWith(
+      titleTextStyle: theme.appBarTheme.titleTextStyle?.copyWith(
+        fontFamily: 'Roboto',
+      ),
+    ),
+    chipTheme: theme.chipTheme.copyWith(
+      labelStyle: theme.chipTheme.labelStyle?.copyWith(fontFamily: 'Roboto'),
+    ),
+  );
   return RepaintBoundary(
     key: _boundary,
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: CommRideTheme.light().copyWith(
-        textTheme: CommRideTheme.light().textTheme.apply(fontFamily: 'Roboto'),
-      ),
+      theme: withRoboto(CommRideTheme.light()),
+      darkTheme: withRoboto(CommRideTheme.dark()),
+      themeMode: dark ? ThemeMode.dark : ThemeMode.light,
       home: child,
     ),
   );

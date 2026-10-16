@@ -347,7 +347,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('Izin lokasi tidak diminta'), findsOneWidget);
-    expect(find.text('Home'), findsNothing);
+    expect(find.text('Beranda'), findsNothing);
   });
 
   testWidgets('signed-in user without profile enters Rider onboarding', (
@@ -373,7 +373,7 @@ void main() {
 
     expect(find.text('Profil Rider'), findsOneWidget);
     expect(find.text('Kenalkan diri Anda'), findsOneWidget);
-    expect(find.text('Home'), findsNothing);
+    expect(find.text('Beranda'), findsNothing);
   });
 
   testWidgets('signed-in Rider with profile enters application shell', (
@@ -406,7 +406,7 @@ void main() {
 
     final Finder navigation = find.byType(NavigationBar);
     expect(navigation, findsOneWidget);
-    for (final String label in <String>['Home', 'Ride', 'Clubs']) {
+    for (final String label in <String>['Beranda', 'Ride', 'Club']) {
       expect(
         find.descendant(of: navigation, matching: find.text(label)),
         findsOneWidget,

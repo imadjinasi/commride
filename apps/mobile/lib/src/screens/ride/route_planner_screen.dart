@@ -30,7 +30,7 @@ class RoutePlannerScreen extends StatefulWidget {
 }
 
 class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
-  RouteTravelMode _travelMode = RouteTravelMode.drive;
+  RouteTravelMode _travelMode = RouteTravelMode.twoWheeler;
   ResolvedPlace? _origin;
   ResolvedPlace? _destination;
   List<RouteOption> _routeOptions = <RouteOption>[];
@@ -51,7 +51,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Route Planner')),
+      appBar: AppBar(title: const Text('Rute')),
       body: SafeArea(
         minimum: const EdgeInsets.fromLTRB(20, 12, 20, 28),
         child: _buildBody(),
@@ -83,7 +83,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
     if (!widget.canEdit && _selectedRoute == null) {
       return const Center(
         child: Text(
-          'Leader belum menyimpan RoutePlan untuk Ride ini.',
+          'Leader belum menyimpan rute untuk Ride ini.',
           textAlign: TextAlign.center,
         ),
       );
@@ -101,7 +101,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(
-              'RoutePlan revision ${_savedRevision!}',
+              'Rute versi ${_savedRevision!}',
               style: Theme.of(context).textTheme.labelLarge,
             ),
           ),
@@ -229,8 +229,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
           const _PlannerStepHeader(
             step: '3',
             title: 'Atur Ride plan',
-            subtitle:
-                'Tambahkan Stop/Checkpoint bila perlu, lalu simpan RoutePlan.',
+            subtitle: 'Tambahkan Stop/Checkpoint bila perlu, lalu simpan rute.',
           ),
           const SizedBox(height: 12),
           _RouteEndpointsSummary(
@@ -271,7 +270,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
             FilledButton.icon(
               onPressed: _working ? null : _savePlan,
               icon: const Icon(Icons.save_outlined),
-              label: Text(_working ? 'Menyimpan…' : 'Simpan RoutePlan'),
+              label: Text(_working ? 'Menyimpan…' : 'Simpan rute'),
             ),
           ],
           const SizedBox(height: 10),
@@ -379,7 +378,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
     } catch (_) {
       if (mounted) {
         setState(() {
-          _loadError = 'RoutePlan belum dapat dimuat.';
+          _loadError = 'Rute belum dapat dimuat.';
         });
       }
     } finally {
@@ -629,9 +628,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
       }
 
       if (routes.isEmpty) {
-        _showMessage(
-          'Rute baru tidak tersedia. RoutePlan terakhir tetap dipakai.',
-        );
+        _showMessage('Rute baru tidak tersedia. Rute terakhir tetap dipakai.');
         return;
       }
 
@@ -687,12 +684,12 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> {
       });
       if (saved.activeRideBroadcast == false) {
         _showMessage(
-          'RoutePlan revision ${saved.revision} tersimpan, tetapi update '
+          'Rute versi ${saved.revision} tersimpan, tetapi update '
           'realtime ke Rider lain belum terkirim. Pastikan rombongan '
-          'memuat ulang RoutePlan sebelum mengikuti rute baru.',
+          'memuat ulang rute sebelum mengikuti rute baru.',
         );
       } else {
-        _showMessage('RoutePlan revision ${saved.revision} tersimpan.');
+        _showMessage('Rute versi ${saved.revision} tersimpan.');
       }
     });
   }
@@ -1109,7 +1106,7 @@ class _CheckpointDialogState extends State<_CheckpointDialog> {
               const SizedBox(height: 10),
               const Text(
                 'Mandatory Regroup berarti Leader akan mengontrol release '
-                'grup saat Active Ride.',
+                'grup saat Ride berjalan.',
               ),
             ],
           ],

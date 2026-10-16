@@ -18,6 +18,7 @@ import 'config/app_config.dart';
 import 'maps/map_style_scope.dart';
 import 'push/ride_push_messaging.dart';
 import 'screens/setup/setup_required_screen.dart';
+import 'theme/appearance.dart';
 import 'theme/commride_theme.dart';
 
 class CommRideApp extends StatelessWidget {
@@ -39,6 +40,7 @@ class CommRideApp extends StatelessWidget {
     this.pushTokenApi,
     this.pushMessaging,
     this.pushPlatform,
+    this.appearance,
     super.key,
   });
 
@@ -60,35 +62,50 @@ class CommRideApp extends StatelessWidget {
   final RidePushMessaging? pushMessaging;
   final RidePushPlatform? pushPlatform;
 
+  /// Light/dark choice; follows the phone when not provided.
+  final AppearanceController? appearance;
+
+  static final AppearanceController _systemAppearance = AppearanceController();
+
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'CommRide',
-      debugShowCheckedModeBanner:
-          config.environment != AppEnvironment.production,
-      theme: CommRideTheme.light(),
-      builder: (BuildContext context, Widget? child) => MapStyleScope(
-        styleUrl: config.mapStyleUrl,
-        child: child ?? const SizedBox.shrink(),
-      ),
-      home: AuthGate(
-        config: config,
-        authGateway: authGateway,
-        riderProfileApi: riderProfileApi,
-        vehicleApi: vehicleApi,
-        clubRideApi: clubRideApi,
-        checkpointApi: checkpointApi,
-        routePlannerApi: routePlannerApi,
-        rideBriefingApi: rideBriefingApi,
-        rideCommsApi: rideCommsApi,
-        rideSosApi: rideSosApi,
-        rideRecapApi: rideRecapApi,
-        notificationApi: notificationApi,
-        accountDeletionApi: accountDeletionApi,
-        clubOwnershipApi: clubOwnershipApi,
-        pushTokenApi: pushTokenApi,
-        pushMessaging: pushMessaging,
-        pushPlatform: pushPlatform,
+    final AppearanceController appearance =
+        this.appearance ?? _systemAppearance;
+    return ListenableBuilder(
+      listenable: appearance,
+      builder: (BuildContext context, Widget? _) => MaterialApp(
+        title: 'CommRide',
+        debugShowCheckedModeBanner:
+            config.environment != AppEnvironment.production,
+        theme: CommRideTheme.light(),
+        darkTheme: CommRideTheme.dark(),
+        themeMode: appearance.mode,
+        builder: (BuildContext context, Widget? child) => AppearanceScope(
+          controller: appearance,
+          child: MapStyleScope(
+            styleUrl: config.mapStyleUrl,
+            child: child ?? const SizedBox.shrink(),
+          ),
+        ),
+        home: AuthGate(
+          config: config,
+          authGateway: authGateway,
+          riderProfileApi: riderProfileApi,
+          vehicleApi: vehicleApi,
+          clubRideApi: clubRideApi,
+          checkpointApi: checkpointApi,
+          routePlannerApi: routePlannerApi,
+          rideBriefingApi: rideBriefingApi,
+          rideCommsApi: rideCommsApi,
+          rideSosApi: rideSosApi,
+          rideRecapApi: rideRecapApi,
+          notificationApi: notificationApi,
+          accountDeletionApi: accountDeletionApi,
+          clubOwnershipApi: clubOwnershipApi,
+          pushTokenApi: pushTokenApi,
+          pushMessaging: pushMessaging,
+          pushPlatform: pushPlatform,
+        ),
       ),
     );
   }
@@ -111,6 +128,7 @@ class CommRideSetupApp extends StatelessWidget {
       debugShowCheckedModeBanner:
           config.environment != AppEnvironment.production,
       theme: CommRideTheme.light(),
+      darkTheme: CommRideTheme.dark(),
       home: SetupRequiredScreen(message: message),
     );
   }

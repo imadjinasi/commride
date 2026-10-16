@@ -163,7 +163,7 @@ void main() {
     await pumpUi(tester);
 
     expect(find.text('Tracking belum aktif'), findsOneWidget);
-    expect(find.text('Aktifkan tracking'), findsOneWidget);
+    expect(find.text('Bagikan lokasi'), findsOneWidget);
     expect(location.checkCalls, 0);
     expect(location.requestCalls, 0);
     expect(realtime.connectCalls, 0);
@@ -183,7 +183,7 @@ void main() {
         );
 
     await tester.pumpWidget(buildScreen(controller: controller));
-    await tester.tap(find.text('Aktifkan tracking'));
+    await tester.tap(find.text('Bagikan lokasi'));
     await pumpUi(tester);
 
     expect(find.text('CommRide memakai lokasi Anda'), findsOneWidget);
@@ -212,7 +212,7 @@ void main() {
         );
 
     await tester.pumpWidget(buildScreen(controller: controller));
-    await tester.tap(find.text('Aktifkan tracking'));
+    await tester.tap(find.text('Bagikan lokasi'));
     await pumpUi(tester);
     await tester.tap(find.text('Tidak sekarang'));
     await pumpUi(tester);
@@ -240,7 +240,7 @@ void main() {
         );
 
     await tester.pumpWidget(buildScreen(controller: controller));
-    await tester.tap(find.text('Aktifkan tracking'));
+    await tester.tap(find.text('Bagikan lokasi'));
     await pumpUi(tester);
     await tester.tap(find.text('Lanjutkan'));
     await pumpUi(tester);

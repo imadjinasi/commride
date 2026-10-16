@@ -88,7 +88,7 @@ void main() {
     await tester.pumpWidget(app(buildRecap(withSamples: false)));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ride Recap'), findsOneWidget);
+    expect(find.text('Ringkasan Ride'), findsOneWidget);
     expect(find.text('Sunday Ride'), findsOneWidget);
     expect(find.text('Rencana'), findsOneWidget);
     expect(find.textContaining('42.0 km'), findsOneWidget);

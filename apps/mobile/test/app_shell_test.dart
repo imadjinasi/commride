@@ -380,11 +380,11 @@ void main() {
       find.byKey(const ValueKey<String>('commride-brand-appIcon')),
       findsOneWidget,
     );
-    expect(find.text('Home'), findsWidgets);
+    expect(find.text('Beranda'), findsWidgets);
     expect(find.text('Ride'), findsOneWidget);
-    expect(find.text('Explore'), findsOneWidget);
-    expect(find.text('Clubs'), findsOneWidget);
-    expect(find.text('Profile'), findsOneWidget);
+    expect(find.text('Explore'), findsNothing);
+    expect(find.text('Club'), findsOneWidget);
+    expect(find.text('Profil'), findsOneWidget);
   });
 
   testWidgets('Ride tab loads persistent Club/Ride state', (

@@ -143,7 +143,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('RoutePlan sudah berubah'), findsOneWidget);
+    expect(find.textContaining('Rute sudah berubah'), findsOneWidget);
     expect(find.text('Tetap Start Ride'), findsOneWidget);
   });
 }

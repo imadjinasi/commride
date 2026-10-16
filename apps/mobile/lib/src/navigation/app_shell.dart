@@ -23,7 +23,6 @@ import '../push/ride_push_controller.dart';
 import '../push/ride_push_messaging.dart';
 import '../screens/clubs/club_detail_screen.dart';
 import '../screens/clubs/clubs_screen.dart';
-import '../screens/explore/explore_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../models/rider_notification.dart';
 import '../screens/notifications/notification_center_screen.dart';
@@ -304,6 +303,14 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  /// Beranda shows the brand; other tabs show where the Rider is.
+  static const List<String?> _tabTitles = <String?>[
+    null,
+    'Ride',
+    'Club',
+    'Profil',
+  ];
+
   @override
   Widget build(BuildContext context) {
     final List<Widget> destinations = <Widget>[
@@ -325,7 +332,6 @@ class _AppShellState extends State<AppShell> {
         navigationEnabled: widget.config.navigationEnabled,
         voiceIntercomEnabled: widget.config.voiceIntercomEnabled,
       ),
-      const ExploreScreen(),
       ClubsScreen(
         clubRideApi: widget.clubRideApi,
         checkpointApi: widget.checkpointApi,
@@ -357,7 +363,10 @@ class _AppShellState extends State<AppShell> {
       body: SafeArea(
         child: Column(
           children: <Widget>[
-            _MainAppBrandHeader(onOpenNotifications: _openNotifications),
+            _MainAppBrandHeader(
+              title: _tabTitles[_selectedIndex],
+              onOpenNotifications: _openNotifications,
+            ),
             Expanded(
               child: IndexedStack(
                 index: _selectedIndex,
@@ -378,7 +387,7 @@ class _AppShellState extends State<AppShell> {
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home),
-            label: 'Home',
+            label: 'Beranda',
           ),
           NavigationDestination(
             icon: Icon(Icons.route_outlined),
@@ -386,19 +395,14 @@ class _AppShellState extends State<AppShell> {
             label: 'Ride',
           ),
           NavigationDestination(
-            icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore),
-            label: 'Explore',
-          ),
-          NavigationDestination(
             icon: Icon(Icons.groups_outlined),
             selectedIcon: Icon(Icons.groups),
-            label: 'Clubs',
+            label: 'Club',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),
             selectedIcon: Icon(Icons.person),
-            label: 'Profile',
+            label: 'Profil',
           ),
         ],
       ),
@@ -407,30 +411,33 @@ class _AppShellState extends State<AppShell> {
 }
 
 class _MainAppBrandHeader extends StatelessWidget {
-  const _MainAppBrandHeader({required this.onOpenNotifications});
+  const _MainAppBrandHeader({
+    required this.title,
+    required this.onOpenNotifications,
+  });
 
+  /// Null on Beranda, where the CommRide brand is shown instead.
+  final String? title;
   final Future<void> Function() onOpenNotifications;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Theme.of(context).colorScheme.surface,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(16, 8, 10, 8),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: Theme.of(context).colorScheme.outlineVariant,
-            ),
-          ),
-        ),
+    final String? title = this.title;
+    return SizedBox(
+      height: 64,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 8, 4),
         child: Row(
           children: <Widget>[
-            const Expanded(
+            Expanded(
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: CommRideHeaderBrand(),
+                child: title == null
+                    ? const CommRideHeaderBrand()
+                    : Text(
+                        title,
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
               ),
             ),
             IconButton(
