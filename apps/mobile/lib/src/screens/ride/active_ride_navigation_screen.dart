@@ -71,6 +71,7 @@ class _ActiveRideNavigationScreenState
   bool _rerouteSearching = false;
   bool _sendingQuickAction = false;
   bool _showGroup = false;
+  bool _northUp = false;
   bool _trafficUnavailable = false;
   bool _trafficRefreshDegraded = false;
   DateTime? _trafficUpdatedAt;
@@ -228,6 +229,20 @@ class _ActiveRideNavigationScreenState
                     ),
                   ),
                 ),
+                if (_prepared != null && !_showGroup)
+                  Positioned(
+                    right: 12,
+                    bottom: (_error == null ? 12 : 84) + 64,
+                    child: _RoundSurface(
+                      child: IconButton(
+                        tooltip: _northUp ? 'Ikuti arah' : 'Utara di atas',
+                        iconSize: 28,
+                        padding: const EdgeInsets.all(12),
+                        onPressed: () => setState(() => _northUp = !_northUp),
+                        icon: Icon(_northUp ? Icons.explore : Icons.navigation),
+                      ),
+                    ),
+                  ),
                 if (_prepared != null)
                   Positioned(
                     right: 12,
@@ -534,6 +549,7 @@ class _ActiveRideNavigationScreenState
       now: DateTime.now(),
       selfRiderId: widget.membership.riderId,
       showGroup: _showGroup,
+      northUp: _northUp,
     );
   }
 

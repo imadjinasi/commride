@@ -23,6 +23,7 @@ class CommRideNavigationMapView extends StatefulWidget {
     required this.now,
     this.selfRiderId,
     this.showGroup = false,
+    this.northUp = false,
     super.key,
   });
 
@@ -40,6 +41,10 @@ class CommRideNavigationMapView extends StatefulWidget {
 
   /// Frame every Rider instead of following the current position.
   final bool showGroup;
+
+  /// North stays at the top ("Utara di atas") instead of the map turning
+  /// with the direction of travel ("Ikuti arah").
+  final bool northUp;
 
   @override
   State<CommRideNavigationMapView> createState() =>
@@ -449,7 +454,7 @@ class _CommRideNavigationMapViewState extends State<CommRideNavigationMapView> {
             ? 'none'
             : 'follow:${snapshot.position.latitude.toStringAsFixed(5)},'
                   '${snapshot.position.longitude.toStringAsFixed(5)},'
-                  '${snapshot.routeBearingDegrees.round()}';
+                  '${widget.northUp ? 'north' : snapshot.routeBearingDegrees.round()}';
         if (cameraKey == _lastCameraKey) {
           // Nothing moved: skip a camera animation on every rebuild.
         } else if (group != null) {
@@ -477,8 +482,8 @@ class _CommRideNavigationMapViewState extends State<CommRideNavigationMapView> {
                       snapshot.position.longitude,
                     ),
                     zoom: 16,
-                    tilt: 45,
-                    bearing: snapshot.routeBearingDegrees,
+                    tilt: widget.northUp ? 0 : 45,
+                    bearing: widget.northUp ? 0 : snapshot.routeBearingDegrees,
                   ),
                 ),
               )

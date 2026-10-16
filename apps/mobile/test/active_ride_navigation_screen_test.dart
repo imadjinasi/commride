@@ -81,6 +81,21 @@ void main() {
     await _tearDown(tester, h);
   });
 
+  testWidgets('map view switches between north-up and heading-up', (
+    WidgetTester tester,
+  ) async {
+    _useRedmi8(tester);
+    final Harness h = Harness(RideRole.member);
+    await _startRiding(tester, h);
+
+    expect(find.byTooltip('Utara di atas'), findsOneWidget);
+    await tester.tap(find.byTooltip('Utara di atas'));
+    await _settle(tester);
+    expect(find.byTooltip('Ikuti arah'), findsOneWidget);
+
+    await _tearDown(tester, h);
+  });
+
   testWidgets('a status is sent with one tap', (WidgetTester tester) async {
     _useRedmi8(tester);
     final _RecordingHarness h = _RecordingHarness();
