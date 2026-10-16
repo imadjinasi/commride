@@ -43,6 +43,15 @@ class FakeDeletionAuthGateway
 
   @override
   Future<void> deleteSignedInAccount() async => deleted = true;
+
+  bool usesPassword = true;
+  bool googleConfirmed = false;
+
+  @override
+  bool get signedInWithPassword => usesPassword;
+
+  @override
+  Future<void> reauthenticateWithGoogle() async => googleConfirmed = true;
 }
 
 class FakeAccountApi implements AccountDeletionApi, ClubOwnershipApi {
@@ -171,5 +180,28 @@ void main() {
     expect(find.text('Kata sandi salah.'), findsOneWidget);
     expect(api.deleteCalls, 0);
     expect(auth.deleted, isFalse);
+  });
+
+  testWidgets('Google accounts confirm with Google instead of a password', (
+    WidgetTester tester,
+  ) async {
+    final FakeAccountApi api = FakeAccountApi(ownsClubWithMembers: false);
+    final FakeDeletionAuthGateway auth = FakeDeletionAuthGateway()
+      ..usesPassword = false;
+    await tester.pumpWidget(_screen(api, auth));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextField), findsNothing);
+    await tester.ensureVisible(find.byType(CheckboxListTile));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(CheckboxListTile));
+    await tester.ensureVisible(find.text('Konfirmasi dengan Google & hapus'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Konfirmasi dengan Google & hapus'));
+    await tester.pumpAndSettle();
+
+    expect(auth.googleConfirmed, isTrue);
+    expect(api.deleteCalls, 1);
+    expect(auth.deleted, isTrue);
   });
 }

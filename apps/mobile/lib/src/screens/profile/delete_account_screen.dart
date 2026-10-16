@@ -162,16 +162,17 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          TextField(
-            controller: _passwordController,
-            obscureText: true,
-            enabled: !_deleting,
-            decoration: const InputDecoration(
-              labelText: 'Kata sandi',
-              helperText: 'Masukkan kata sandi untuk konfirmasi.',
-              border: OutlineInputBorder(),
+          if (_usesPassword)
+            TextField(
+              controller: _passwordController,
+              obscureText: true,
+              enabled: !_deleting,
+              decoration: const InputDecoration(
+                labelText: 'Kata sandi',
+                helperText: 'Masukkan kata sandi untuk konfirmasi.',
+                border: OutlineInputBorder(),
+              ),
             ),
-          ),
           if (_error != null) ...<Widget>[
             const SizedBox(height: 12),
             Text(_error!, style: TextStyle(color: error)),
@@ -183,7 +184,13 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
               foregroundColor: Theme.of(context).colorScheme.onError,
             ),
             onPressed: _understood && !_deleting ? _delete : null,
-            child: Text(_deleting ? 'Menghapus…' : 'Hapus akun permanen'),
+            child: Text(
+              _deleting
+                  ? 'Menghapus…'
+                  : _usesPassword
+                  ? 'Hapus akun permanen'
+                  : 'Konfirmasi dengan Google & hapus',
+            ),
           ),
         ],
       ],
@@ -203,9 +210,15 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     }
   }
 
+  bool get _usesPassword {
+    final AuthGateway gateway = widget.authGateway;
+    return gateway is! AccountDeletionAuthGateway ||
+        (gateway as AccountDeletionAuthGateway).signedInWithPassword;
+  }
+
   Future<void> _delete() async {
     final String password = _passwordController.text;
-    if (password.isEmpty) {
+    if (_usesPassword && password.isEmpty) {
       setState(() => _error = 'Masukkan kata sandi terlebih dahulu.');
       return;
     }
@@ -225,13 +238,17 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     });
 
     try {
-      await deletionGateway.reauthenticate(password: password);
+      if (_usesPassword) {
+        await deletionGateway.reauthenticate(password: password);
+      } else {
+        await deletionGateway.reauthenticateWithGoogle();
+      }
     } on AuthFailure catch (failure) {
-      _fail(
-        failure.reason == AuthFailureReason.wrongCredentials
-            ? 'Kata sandi salah.'
-            : 'Konfirmasi kata sandi gagal. Periksa koneksi lalu coba lagi.',
-      );
+      _fail(switch (failure.reason) {
+        AuthFailureReason.wrongCredentials => 'Kata sandi salah.',
+        AuthFailureReason.cancelled => 'Konfirmasi dibatalkan.',
+        _ => 'Konfirmasi gagal. Periksa koneksi lalu coba lagi.',
+      });
       return;
     } catch (_) {
       _fail('Konfirmasi kata sandi gagal. Periksa koneksi lalu coba lagi.');

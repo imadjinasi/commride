@@ -57,6 +57,35 @@ class _SignInScreenState extends State<SignInScreen> {
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 36),
+                    if (widget.authGateway is GoogleAuthGateway) ...<Widget>[
+                      FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(56),
+                        ),
+                        onPressed: _submitting ? null : _signInWithGoogle,
+                        icon: const Icon(Icons.account_circle_outlined),
+                        label: const Text('Masuk dengan Google'),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Satu ketuk, tanpa kata sandi. Akun lama dengan '
+                        'Gmail yang sama tetap tersambung.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 20),
+                      const Row(
+                        children: <Widget>[
+                          Expanded(child: Divider()),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 12),
+                            child: Text('atau dengan email'),
+                          ),
+                          Expanded(child: Divider()),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                     Text(
                       _creatingAccount ? 'Buat akun' : 'Masuk',
                       style: Theme.of(context).textTheme.titleLarge,
@@ -209,6 +238,32 @@ class _SignInScreenState extends State<SignInScreen> {
     }
   }
 
+  Future<void> _signInWithGoogle() async {
+    final AuthGateway gateway = widget.authGateway;
+    if (gateway is! GoogleAuthGateway) {
+      return;
+    }
+    setState(() {
+      _submitting = true;
+      _errorMessage = null;
+    });
+    try {
+      await (gateway as GoogleAuthGateway).signInWithGoogle();
+    } on AuthFailure catch (failure) {
+      if (mounted && failure.reason != AuthFailureReason.cancelled) {
+        setState(() => _errorMessage = _messageFor(failure.reason));
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _errorMessage = _messageFor(AuthFailureReason.unknown));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _submitting = false);
+      }
+    }
+  }
+
   Future<void> _submit() async {
     final String email = _emailController.text.trim();
     final String password = _passwordController.text;
@@ -280,6 +335,12 @@ class _SignInScreenState extends State<SignInScreen> {
         'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.',
       AuthFailureReason.network =>
         'Tidak ada koneksi internet. Periksa koneksi lalu coba lagi.',
+      AuthFailureReason.cancelled => 'Masuk dibatalkan.',
+      AuthFailureReason.googleNotConfigured =>
+        'Masuk dengan Google belum aktif di versi ini. Gunakan email dulu.',
+      AuthFailureReason.accountExistsWithOtherMethod =>
+        'Email ini sudah terdaftar dengan kata sandi. Masuk dengan email '
+            'dan kata sandi.',
       AuthFailureReason.unknown =>
         'Tidak dapat melanjutkan. Periksa email, kata sandi, '
             'dan koneksi Anda.',

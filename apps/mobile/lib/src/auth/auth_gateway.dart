@@ -13,6 +13,16 @@ enum AuthFailureReason {
   wrongCredentials,
   tooManyRequests,
   network,
+
+  /// The Rider closed the Google account picker.
+  cancelled,
+
+  /// Google sign-in is not set up for this build (Firebase provider or
+  /// signing-key fingerprint missing).
+  googleNotConfigured,
+
+  /// The email already has a CommRide account with another sign-in method.
+  accountExistsWithOtherMethod,
   unknown,
 }
 
@@ -37,11 +47,24 @@ abstract interface class AuthGateway {
   Future<String> idToken();
 }
 
+/// One-tap sign-in with a Google account.
+abstract interface class GoogleAuthGateway {
+  /// Throws [AuthFailure]; [AuthFailureReason.cancelled] when the Rider
+  /// closes the account picker.
+  Future<void> signInWithGoogle();
+}
+
 /// Deleting the login account needs a recent sign-in, so the Rider confirms
-/// their password right before deletion.
+/// with their password or, for Google accounts, with Google.
 abstract interface class AccountDeletionAuthGateway {
+  /// Whether the signed-in account has a password to confirm with.
+  bool get signedInWithPassword;
+
   /// Throws [AuthFailure] (for example [AuthFailureReason.wrongCredentials]).
   Future<void> reauthenticate({required String password});
+
+  /// Confirms a Google account by picking it again.
+  Future<void> reauthenticateWithGoogle();
 
   /// Deletes the signed-in login account; this also signs the user out.
   Future<void> deleteSignedInAccount();

@@ -127,4 +127,47 @@ void main() {
 
     expect(find.textContaining('Email atau kata sandi salah'), findsOneWidget);
   });
+
+  testWidgets('Google sign-in is offered and a cancel stays quiet', (
+    WidgetTester tester,
+  ) async {
+    final _GoogleGateway gateway = _GoogleGateway()
+      ..failure = const AuthFailure(AuthFailureReason.cancelled);
+    await tester.pumpWidget(
+      MaterialApp(home: SignInScreen(authGateway: gateway)),
+    );
+
+    await tester.tap(find.text('Masuk dengan Google'));
+    await tester.pumpAndSettle();
+    expect(gateway.googleCalls, 1);
+    expect(find.text('Masuk dibatalkan.'), findsNothing);
+
+    gateway.failure = const AuthFailure(AuthFailureReason.googleNotConfigured);
+    await tester.tap(find.text('Masuk dengan Google'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('belum aktif'), findsOneWidget);
+  });
+
+  testWidgets('no Google button when the gateway cannot do it', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(home: SignInScreen(authGateway: ResettableFakeAuthGateway())),
+    );
+    expect(find.text('Masuk dengan Google'), findsNothing);
+  });
+}
+
+class _GoogleGateway extends ResettableFakeAuthGateway
+    implements GoogleAuthGateway {
+  int googleCalls = 0;
+  AuthFailure? failure;
+
+  @override
+  Future<void> signInWithGoogle() async {
+    googleCalls += 1;
+    if (failure != null) {
+      throw failure!;
+    }
+  }
 }
