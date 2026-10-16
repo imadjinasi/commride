@@ -330,6 +330,10 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
         builder: (BuildContext context) => CreateRideScreen(
           clubId: _item.club.id,
           clubRideApi: widget.clubRideApi,
+          routePlannerApi: widget.routePlannerApi,
+          rideBriefingApi: widget.rideBriefingApi,
+          clubOwnershipApi: widget.clubOwnershipApi,
+          currentRiderId: _item.membership.riderId,
           onCreated: (_) {
             widget.onChanged();
             _reloadRides();

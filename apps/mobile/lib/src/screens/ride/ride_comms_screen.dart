@@ -516,7 +516,7 @@ class _AnnouncementDialogState extends State<_AnnouncementDialog> {
               Navigator.of(context).pop(value);
             }
           },
-          child: const Text('Publikasikan'),
+          child: const Text('Terbitkan'),
         ),
       ],
     );

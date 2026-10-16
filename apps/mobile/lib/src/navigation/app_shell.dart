@@ -328,6 +328,7 @@ class _AppShellState extends State<AppShell> {
         rideSosApi: widget.rideSosApi,
         rideRecapApi: widget.rideRecapApi,
         activeRideRuntimeManager: _activeRideRuntimeManager,
+        clubOwnershipApi: widget.clubOwnershipApi,
         mapsEnabled: widget.config.mapsEnabled,
         navigationEnabled: widget.config.navigationEnabled,
         voiceIntercomEnabled: widget.config.voiceIntercomEnabled,

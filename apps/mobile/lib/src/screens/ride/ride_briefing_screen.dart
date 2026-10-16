@@ -73,7 +73,7 @@ class _RideBriefingScreenState extends State<RideBriefingScreen> {
     if (!widget.canPublish) {
       return const Center(
         child: Text(
-          'Leader belum mempublikasikan Briefing untuk Ride ini.',
+          'Leader belum menerbitkan Briefing untuk Ride ini.',
           textAlign: TextAlign.center,
         ),
       );
@@ -119,7 +119,7 @@ class _RideBriefingScreenState extends State<RideBriefingScreen> {
               ? null
               : () => _publishBriefing(currentNotes: widget.ride.notes),
           icon: const Icon(Icons.campaign_outlined),
-          label: Text(_working ? 'Mempublikasikan…' : 'Terbitkan Briefing'),
+          label: Text(_working ? 'Menerbitkan…' : 'Terbitkan Briefing'),
         ),
       ],
     );
@@ -144,7 +144,7 @@ class _RideBriefingScreenState extends State<RideBriefingScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Dipublikasikan ${_formatDateTime(briefing.publishedAt.toLocal())}',
+          'Terbit ${_formatDateTime(briefing.publishedAt.toLocal())}',
           style: Theme.of(context).textTheme.bodySmall,
         ),
         if (!view.routePlanIsCurrent) ...<Widget>[
@@ -160,8 +160,8 @@ class _RideBriefingScreenState extends State<RideBriefingScreen> {
                   Expanded(
                     child: Text(
                       'Rute sudah berubah setelah Briefing ini '
-                      'dipublikasikan. Rider tidak dapat menandai Ready '
-                      'sampai Leader mempublikasikan Briefing baru.',
+                      'diterbitkan. Rider tidak dapat menandai Ready '
+                      'sampai Leader menerbitkan Briefing baru.',
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                   ),
@@ -291,7 +291,7 @@ class _RideBriefingScreenState extends State<RideBriefingScreen> {
       final RideBriefingView view = await widget.rideBriefingApi
           .publishBriefing(rideId: widget.ride.id, notes: result.notes);
       _replaceState(view);
-      _showMessage('Briefing v${view.briefing.revision} dipublikasikan.');
+      _showMessage('Briefing v${view.briefing.revision} diterbitkan.');
     });
   }
 

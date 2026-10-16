@@ -209,6 +209,8 @@ void main() {
       CreateRideScreen(
         clubId: 'club-1',
         clubRideApi: _api(),
+        routePlannerApi: shell.FakeRoutePlannerApi(),
+        rideBriefingApi: shell.FakeRideBriefingApi(),
         onCreated: (_) {},
       ),
     );

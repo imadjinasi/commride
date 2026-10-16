@@ -215,7 +215,7 @@ void main() {
       matching: find.byType(TextField),
     );
     await tester.enterText(dialogField, 'Regroup di checkpoint berikutnya');
-    await tester.tap(find.text('Publikasikan'));
+    await tester.tap(find.text('Terbitkan'));
     await tester.pumpAndSettle();
 
     expect(api.kinds, <RideMessageKind>[RideMessageKind.announcement]);

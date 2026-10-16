@@ -119,7 +119,7 @@ class _BriefingReadinessCard extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.all(16),
           child: Text(
-            'Briefing belum dipublikasikan. Readiness bersifat advisory pada '
+            'Briefing belum diterbitkan. Readiness bersifat advisory pada '
             'MVP, tetapi Leader sebaiknya memastikan rombongan memahami rute '
             'dan peran sebelum berangkat.',
           ),
@@ -151,7 +151,7 @@ class _BriefingReadinessCard extends StatelessWidget {
             if (!view!.routePlanIsCurrent) ...<Widget>[
               const SizedBox(height: 10),
               const Text(
-                'Rute sudah berubah setelah Briefing dipublikasikan. '
+                'Rute sudah berubah setelah Briefing diterbitkan. '
                 'Sebaiknya publish Briefing baru sebelum berangkat.',
               ),
             ],

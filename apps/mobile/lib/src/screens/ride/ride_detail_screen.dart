@@ -149,7 +149,7 @@ class _RideDetailScreenState extends State<RideDetailScreen> {
               FilledButton.icon(
                 onPressed: _working ? null : _publishRide,
                 icon: const Icon(Icons.publish_outlined),
-                label: const Text('Publikasikan Ride'),
+                label: const Text('Terbitkan Ride'),
               )
             else if (isLeader && ride.status == RideStatus.published)
               FilledButton.icon(

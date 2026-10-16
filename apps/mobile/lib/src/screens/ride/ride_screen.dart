@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../active_ride/active_ride_runtime.dart';
 
+import '../../api/account_api.dart';
 import '../../api/checkpoint_api.dart';
 import '../../api/club_ride_api.dart';
 import '../../api/ride_briefing_api.dart';
@@ -23,6 +24,7 @@ class RideScreen extends StatefulWidget {
     required this.rideSosApi,
     this.rideRecapApi,
     this.activeRideRuntimeManager,
+    this.clubOwnershipApi,
     this.mapsEnabled = false,
     this.navigationEnabled = false,
     this.voiceIntercomEnabled = false,
@@ -37,6 +39,7 @@ class RideScreen extends StatefulWidget {
   final RideSosApi rideSosApi;
   final RideRecapApi? rideRecapApi;
   final ActiveRideRuntimeManager? activeRideRuntimeManager;
+  final ClubOwnershipApi? clubOwnershipApi;
   final bool mapsEnabled;
   final bool navigationEnabled;
   final bool voiceIntercomEnabled;
@@ -139,6 +142,10 @@ class _RideScreenState extends State<RideScreen> {
         builder: (BuildContext context) => CreateRideScreen(
           clubId: clubItem.club.id,
           clubRideApi: widget.clubRideApi,
+          routePlannerApi: widget.routePlannerApi,
+          rideBriefingApi: widget.rideBriefingApi,
+          clubOwnershipApi: widget.clubOwnershipApi,
+          currentRiderId: clubItem.membership.riderId,
           onCreated: (_) => _refresh(),
         ),
       ),
