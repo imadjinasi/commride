@@ -477,7 +477,33 @@ It is not a speed/race score.
 ## 28. Important domain boundaries
 
 ### Club membership != Ride participation
-A Rider may join a Ride without all Club privileges, depending on future invitation rules.
+A Rider may join a Ride without all Club privileges. Since 17 October 2026 a
+**guest participant** joins one Ride through its join link without becoming a
+Club member (see "Ride join link" below).
+
+### Ride join link
+Accepted 17 October 2026 so a Leader can share a Ride in a WhatsApp group.
+
+- One active join code per Ride, created and reset only by the Ride Leader.
+  Resetting immediately invalidates the previous code.
+- The code is 8 characters from an unambiguous alphabet
+  (`23456789ABCDEFGHJKMNPQRSTUVWXYZ`), shown as `XXXX-XXXX`.
+- Shared as `https://<site>/gabung/?kode=CODE`; the page opens the app via
+  `commride://gabung/CODE` and also shows the code for manual entry.
+- Any signed-in Rider with a profile may preview the Ride through the code:
+  title, Club name, Leader display name, schedule, status and participant
+  count. Route, members and locations stay hidden until joining.
+- Joining makes the Rider a Ride participant with role `member` and status
+  `joined`. An existing invitation keeps its role. A Rider who left is
+  re-admitted. The Rider does **not** become a Club member.
+- Joining is closed for Completed or Cancelled Rides.
+- Guest participants find their Rides through `GET /v1/me/rides` because
+  Club Ride lists still require Club membership.
+- Every Ride feature (route, briefing, comms, SOS, live group, intercom)
+  already authorizes by Ride participation, so guests get the same
+  Ride-scoped access as invited participants, including live location
+  visibility while the Ride is Active. Leaders should only share the link
+  with people they ride with and reset it if it leaks.
 
 ### Social follow != location access
 Following a Club does not allow seeing private live Rider locations.

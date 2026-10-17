@@ -15,6 +15,14 @@ import {
   isClubOwnershipPath,
 } from './club-ownership/handler';
 import {
+  handleRideJoinLinkRequest,
+  isRideJoinLinkPath,
+} from './ride-join-links/handler';
+import {
+  D1RideJoinLinkRepository,
+  type RideJoinLinkRepository,
+} from './ride-join-links/repository';
+import {
   DurableObjectActiveRideGateway,
   type ActiveRideGateway,
 } from './active-ride/gateway';
@@ -169,6 +177,8 @@ export interface RouterOverrides {
   readonly notificationRepository?: NotificationRepository;
   readonly accountDeletionRepository?: AccountDeletionRepository;
   readonly clubOwnershipRepository?: ClubOwnershipRepository;
+  readonly rideJoinLinkRepository?: RideJoinLinkRepository;
+  readonly joinCodeFactory?: () => string;
   readonly ridePushNotifier?: RidePushNotifier;
   readonly activeRideGateway?: ActiveRideGateway;
   readonly idFactory?: () => string;
@@ -798,6 +808,58 @@ export async function handleRequest(
         },
       );
 
+      if (response != null) {
+        return response;
+      }
+    }
+
+    if (isRideJoinLinkPath(url.pathname)) {
+      const identityVerifier =
+        overrides.identityVerifier ?? resolveFirebaseVerifier(env);
+      if (identityVerifier == null) {
+        return errorResponse(
+          'authentication_not_configured',
+          'Authentication is not configured for this environment.',
+          503,
+          requestId,
+        );
+      }
+
+      const riderRepository =
+        overrides.riderRepository ??
+        (env.DB == null ? null : new D1RiderRepository(env.DB));
+      const clubRideRepository =
+        overrides.clubRideRepository ??
+        (env.DB == null ? null : new D1ClubRideRepository(env.DB));
+      const rideJoinLinkRepository =
+        overrides.rideJoinLinkRepository ??
+        (env.DB == null ? null : new D1RideJoinLinkRepository(env.DB));
+      if (
+        riderRepository == null ||
+        clubRideRepository == null ||
+        rideJoinLinkRepository == null
+      ) {
+        return errorResponse(
+          'database_not_configured',
+          'Ride persistence is not configured for this environment.',
+          503,
+          requestId,
+        );
+      }
+
+      const response = await handleRideJoinLinkRequest(
+        request,
+        url,
+        requestId,
+        {
+          identityVerifier,
+          riderRepository,
+          clubRideRepository,
+          rideJoinLinkRepository,
+          codeFactory: overrides.joinCodeFactory,
+          now: overrides.now,
+        },
+      );
       if (response != null) {
         return response;
       }
