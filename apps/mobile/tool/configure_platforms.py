@@ -221,6 +221,33 @@ def configure_release_signing(content: str) -> str:
     )
 
 
+def configure_join_link(main_activity: ET.Element) -> None:
+    """Opens shared Ride links (commride://gabung/CODE) in the app.
+
+    The public join page on GitHub Pages redirects here; see
+    docs/domain-model.md "Ride join link".
+    """
+    for intent_filter in main_activity.findall("intent-filter"):
+        for data in intent_filter.findall("data"):
+            if (
+                data.get(android_attr("scheme")) == "commride"
+                and data.get(android_attr("host")) == "gabung"
+            ):
+                return
+    intent_filter = ET.SubElement(main_activity, "intent-filter")
+    action = ET.SubElement(intent_filter, "action")
+    action.set(android_attr("name"), "android.intent.action.VIEW")
+    for category in (
+        "android.intent.category.DEFAULT",
+        "android.intent.category.BROWSABLE",
+    ):
+        node = ET.SubElement(intent_filter, "category")
+        node.set(android_attr("name"), category)
+    data = ET.SubElement(intent_filter, "data")
+    data.set(android_attr("scheme"), "commride")
+    data.set(android_attr("host"), "gabung")
+
+
 def configure_android() -> None:
     manifest_path = ROOT / "android/app/src/main/AndroidManifest.xml"
     if not manifest_path.exists():
@@ -265,6 +292,7 @@ def configure_android() -> None:
     main_activity.set(android_attr("screenOrientation"), "user")
     # The name under the launcher icon; flutter create uses the package name.
     application.set(android_attr("label"), "CommRide")
+    configure_join_link(main_activity)
 
     for node in list(application.findall("meta-data")):
         if node.get(android_attr("name")) == "com.google.android.geo.API_KEY":
@@ -357,6 +385,19 @@ def configure_ios() -> None:
     with path.open("rb") as handle:
         plist = plistlib.load(handle)
     plist["CFBundleDisplayName"] = "CommRide"
+    # Shared Ride links: commride://gabung/CODE (see configure_join_link).
+    url_types = [
+        entry
+        for entry in plist.get("CFBundleURLTypes", [])
+        if "commride" not in entry.get("CFBundleURLSchemes", [])
+    ]
+    url_types.append(
+        {
+            "CFBundleURLName": "io.github.imadjinasi.commride.join",
+            "CFBundleURLSchemes": ["commride"],
+        }
+    )
+    plist["CFBundleURLTypes"] = url_types
     plist["NSLocationWhenInUseUsageDescription"] = (
         "CommRide menggunakan lokasi Anda hanya saat Ride aktif untuk "
         "membantu rombongan tetap terkoordinasi."

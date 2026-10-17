@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'api/checkpoint_api.dart';
 import 'api/club_ride_api.dart';
 import 'api/account_api.dart';
+import 'api/ride_join_api.dart';
 import 'api/notification_api.dart';
 import 'api/push_token_api.dart';
 import 'api/rider_profile_api.dart';
@@ -37,6 +38,8 @@ class CommRideApp extends StatelessWidget {
     this.notificationApi,
     this.accountDeletionApi,
     this.clubOwnershipApi,
+    this.rideJoinApi,
+    this.incomingLinks,
     this.pushTokenApi,
     this.pushMessaging,
     this.pushPlatform,
@@ -58,6 +61,10 @@ class CommRideApp extends StatelessWidget {
   final NotificationApi? notificationApi;
   final AccountDeletionApi? accountDeletionApi;
   final ClubOwnershipApi? clubOwnershipApi;
+  final RideJoinApi? rideJoinApi;
+
+  /// Shared Ride links opened from outside the app (commride://gabung/…).
+  final Stream<Uri>? incomingLinks;
   final PushTokenApi? pushTokenApi;
   final RidePushMessaging? pushMessaging;
   final RidePushPlatform? pushPlatform;
@@ -102,6 +109,8 @@ class CommRideApp extends StatelessWidget {
           notificationApi: notificationApi,
           accountDeletionApi: accountDeletionApi,
           clubOwnershipApi: clubOwnershipApi,
+          rideJoinApi: rideJoinApi,
+          incomingLinks: incomingLinks,
           pushTokenApi: pushTokenApi,
           pushMessaging: pushMessaging,
           pushPlatform: pushPlatform,

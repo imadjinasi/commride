@@ -6,6 +6,7 @@ import '../../api/checkpoint_api.dart';
 import '../../api/club_ride_api.dart';
 import '../../api/ride_briefing_api.dart';
 import '../../api/ride_comms_api.dart';
+import '../../api/ride_join_api.dart';
 import '../../api/ride_recap_api.dart';
 import '../../api/ride_sos_api.dart';
 import '../../api/route_planner_api.dart';
@@ -17,6 +18,7 @@ import 'checkpoints_screen.dart';
 import 'ride_briefing_screen.dart';
 import 'ride_comms_screen.dart';
 import 'ride_recap_screen.dart';
+import 'ride_join_link_sheet.dart';
 import 'ride_pre_start_screen.dart';
 import 'ride_sos_screen.dart';
 import 'route_planner_screen.dart';
@@ -35,6 +37,7 @@ class RideDetailScreen extends StatefulWidget {
     this.mapsEnabled = false,
     this.navigationEnabled = false,
     this.voiceIntercomEnabled = false,
+    this.rideJoinApi,
     required this.onChanged,
     super.key,
   });
@@ -51,6 +54,9 @@ class RideDetailScreen extends StatefulWidget {
   final bool mapsEnabled;
   final bool navigationEnabled;
   final bool voiceIntercomEnabled;
+
+  /// Leader's "Bagikan link gabung"; hidden when null.
+  final RideJoinApi? rideJoinApi;
   final VoidCallback onChanged;
 
   @override
@@ -258,6 +264,23 @@ class _RideDetailScreenState extends State<RideDetailScreen> {
                         trailing: const Icon(Icons.chevron_right),
                         onTap: _working ? null : _inviteRider,
                       ),
+                      if (widget.rideJoinApi != null &&
+                          ride.status != RideStatus.completed &&
+                          ride.status != RideStatus.cancelled) ...<Widget>[
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: const Icon(Icons.qr_code_2),
+                          title: const Text('Bagikan link gabung'),
+                          subtitle: const Text('Untuk grup WhatsApp'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => showRideJoinLinkSheet(
+                            context,
+                            rideId: ride.id,
+                            rideTitle: ride.title,
+                            api: widget.rideJoinApi!,
+                          ),
+                        ),
+                      ],
                     ],
                   ],
                 ),

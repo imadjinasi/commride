@@ -5,6 +5,7 @@ import '../../active_ride/active_ride_runtime.dart';
 import '../../api/checkpoint_api.dart';
 import '../../api/club_ride_api.dart';
 import '../../api/account_api.dart';
+import '../../api/ride_join_api.dart';
 import '../../api/notification_api.dart';
 import '../../api/ride_briefing_api.dart';
 import '../../api/ride_comms_api.dart';
@@ -26,6 +27,7 @@ class ClubsScreen extends StatefulWidget {
     this.rideRecapApi,
     this.notificationApi,
     this.clubOwnershipApi,
+    this.rideJoinApi,
     this.activeRideRuntimeManager,
     this.mapsEnabled = false,
     this.navigationEnabled = false,
@@ -42,6 +44,7 @@ class ClubsScreen extends StatefulWidget {
   final RideRecapApi? rideRecapApi;
   final NotificationApi? notificationApi;
   final ClubOwnershipApi? clubOwnershipApi;
+  final RideJoinApi? rideJoinApi;
   final ActiveRideRuntimeManager? activeRideRuntimeManager;
   final bool mapsEnabled;
   final bool navigationEnabled;
@@ -176,6 +179,7 @@ class _ClubsScreenState extends State<ClubsScreen> {
           rideRecapApi: widget.rideRecapApi,
           notificationApi: widget.notificationApi,
           clubOwnershipApi: widget.clubOwnershipApi,
+          rideJoinApi: widget.rideJoinApi,
           activeRideRuntimeManager: widget.activeRideRuntimeManager,
           mapsEnabled: widget.mapsEnabled,
           navigationEnabled: widget.navigationEnabled,

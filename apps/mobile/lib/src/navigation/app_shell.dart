@@ -6,6 +6,7 @@ import '../active_ride/active_ride_runtime.dart';
 import '../api/checkpoint_api.dart';
 import '../api/club_ride_api.dart';
 import '../api/account_api.dart';
+import '../api/ride_join_api.dart';
 import '../api/notification_api.dart';
 import '../api/push_token_api.dart';
 import '../api/rider_profile_api.dart';
@@ -27,6 +28,8 @@ import '../screens/home/home_screen.dart';
 import '../models/rider_notification.dart';
 import '../screens/notifications/notification_center_screen.dart';
 import '../screens/profile/profile_screen.dart';
+import '../ride_join/join_links.dart';
+import '../screens/ride/join_ride_screen.dart';
 import '../screens/ride/ride_detail_screen.dart';
 import '../screens/ride/ride_screen.dart';
 import '../widgets/commride_brand.dart';
@@ -47,6 +50,8 @@ class AppShell extends StatefulWidget {
     this.notificationApi,
     this.accountDeletionApi,
     this.clubOwnershipApi,
+    this.rideJoinApi,
+    this.incomingLinks,
     required this.authGateway,
     this.accountEmail,
     this.pushTokenApi,
@@ -69,6 +74,10 @@ class AppShell extends StatefulWidget {
   final NotificationApi? notificationApi;
   final AccountDeletionApi? accountDeletionApi;
   final ClubOwnershipApi? clubOwnershipApi;
+  final RideJoinApi? rideJoinApi;
+
+  /// Shared Ride links opened from outside the app (commride://gabung/…).
+  final Stream<Uri>? incomingLinks;
   final AuthGateway authGateway;
 
   /// Email of the signed-in account, shown on Profile so the Rider can see
@@ -87,10 +96,15 @@ class _AppShellState extends State<AppShell> {
   ActiveRideRuntimeManager? _activeRideRuntimeManager;
   RidePushController? _ridePushController;
   String? _shownForegroundNotificationId;
+  StreamSubscription<Uri>? _incomingLinks;
+
+  /// Bumped after joining a Ride so the Ride tab reloads.
+  int _rideTabVersion = 0;
 
   @override
   void initState() {
     super.initState();
+    _incomingLinks = widget.incomingLinks?.listen(_onIncomingLink);
     final Uri? apiBaseUrl = widget.config.apiBaseUrl;
     if (apiBaseUrl != null) {
       _activeRideRuntimeManager = ActiveRideRuntimeManager(
@@ -116,10 +130,29 @@ class _AppShellState extends State<AppShell> {
 
   @override
   void dispose() {
+    unawaited(_incomingLinks?.cancel());
     _ridePushController?.removeListener(_onPushStateChanged);
     _ridePushController?.dispose();
     _activeRideRuntimeManager?.dispose();
     super.dispose();
+  }
+
+  /// A shared join link opens the Ride tab with the join preview on top.
+  Future<void> _onIncomingLink(Uri uri) async {
+    final RideJoinApi? api = widget.rideJoinApi;
+    final String? code = JoinLinks.fromUri(uri);
+    if (api == null || code == null || !mounted) {
+      return;
+    }
+    setState(() => _selectedIndex = 1);
+    final bool? joined = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (BuildContext context) => JoinRideScreen(code: code, api: api),
+      ),
+    );
+    if ((joined ?? false) && mounted) {
+      setState(() => _rideTabVersion += 1);
+    }
   }
 
   void _onPushStateChanged() {
@@ -273,6 +306,7 @@ class _AppShellState extends State<AppShell> {
           mapsEnabled: widget.config.mapsEnabled,
           navigationEnabled: widget.config.navigationEnabled,
           voiceIntercomEnabled: widget.config.voiceIntercomEnabled,
+          rideJoinApi: widget.rideJoinApi,
           onChanged: () => setState(() {}),
         ),
       ),
@@ -286,6 +320,7 @@ class _AppShellState extends State<AppShell> {
           item: item,
           notificationApi: widget.notificationApi,
           clubOwnershipApi: widget.clubOwnershipApi,
+          rideJoinApi: widget.rideJoinApi,
           clubRideApi: widget.clubRideApi,
           checkpointApi: widget.checkpointApi,
           routePlannerApi: widget.routePlannerApi,
@@ -320,6 +355,7 @@ class _AppShellState extends State<AppShell> {
         onOpenClub: _openClub,
       ),
       RideScreen(
+        key: ValueKey<int>(_rideTabVersion),
         clubRideApi: widget.clubRideApi,
         checkpointApi: widget.checkpointApi,
         routePlannerApi: widget.routePlannerApi,
@@ -329,6 +365,7 @@ class _AppShellState extends State<AppShell> {
         rideRecapApi: widget.rideRecapApi,
         activeRideRuntimeManager: _activeRideRuntimeManager,
         clubOwnershipApi: widget.clubOwnershipApi,
+        rideJoinApi: widget.rideJoinApi,
         mapsEnabled: widget.config.mapsEnabled,
         navigationEnabled: widget.config.navigationEnabled,
         voiceIntercomEnabled: widget.config.voiceIntercomEnabled,
@@ -343,6 +380,7 @@ class _AppShellState extends State<AppShell> {
         rideRecapApi: widget.rideRecapApi,
         notificationApi: widget.notificationApi,
         clubOwnershipApi: widget.clubOwnershipApi,
+        rideJoinApi: widget.rideJoinApi,
         activeRideRuntimeManager: _activeRideRuntimeManager,
         mapsEnabled: widget.config.mapsEnabled,
         navigationEnabled: widget.config.navigationEnabled,

@@ -7,11 +7,13 @@ import '../../api/checkpoint_api.dart';
 import '../../api/club_ride_api.dart';
 import '../../api/ride_briefing_api.dart';
 import '../../api/ride_comms_api.dart';
+import '../../api/ride_join_api.dart';
 import '../../api/ride_recap_api.dart';
 import '../../api/ride_sos_api.dart';
 import '../../api/route_planner_api.dart';
 import '../../models/club_ride.dart';
 import 'create_ride_screen.dart';
+import 'join_ride_screen.dart';
 import 'ride_detail_screen.dart';
 
 class RideScreen extends StatefulWidget {
@@ -25,6 +27,7 @@ class RideScreen extends StatefulWidget {
     this.rideRecapApi,
     this.activeRideRuntimeManager,
     this.clubOwnershipApi,
+    this.rideJoinApi,
     this.mapsEnabled = false,
     this.navigationEnabled = false,
     this.voiceIntercomEnabled = false,
@@ -40,6 +43,9 @@ class RideScreen extends StatefulWidget {
   final RideRecapApi? rideRecapApi;
   final ActiveRideRuntimeManager? activeRideRuntimeManager;
   final ClubOwnershipApi? clubOwnershipApi;
+
+  /// Join by code and guest Rides; hidden when null.
+  final RideJoinApi? rideJoinApi;
   final bool mapsEnabled;
   final bool navigationEnabled;
   final bool voiceIntercomEnabled;
@@ -96,6 +102,9 @@ class _RideScreenState extends State<RideScreen> {
                           overview: overview,
                           onCreateRide: _openCreateRide,
                           onOpenRide: _openRide,
+                          onJoinWithCode: widget.rideJoinApi == null
+                              ? null
+                              : _joinWithCode,
                         );
                       },
                 ),
@@ -133,7 +142,27 @@ class _RideScreenState extends State<RideScreen> {
       }),
     );
 
-    return _RideOverview(groups);
+    // Rides joined through a link from Clubs the Rider is not in. An older
+    // server without this endpoint simply shows no guest Rides.
+    List<ParticipatingRide> guestRides = const <ParticipatingRide>[];
+    final RideJoinApi? joinApi = widget.rideJoinApi;
+    if (joinApi != null) {
+      final Set<String> clubIds = activeClubs
+          .map((ClubListItem item) => item.club.id)
+          .toSet();
+      try {
+        guestRides = (await joinApi.listMyRides())
+            .where(
+              (ParticipatingRide ride) =>
+                  !clubIds.contains(ride.item.ride.clubId),
+            )
+            .toList(growable: false);
+      } catch (_) {
+        guestRides = const <ParticipatingRide>[];
+      }
+    }
+
+    return _RideOverview(groups, guestRides);
   }
 
   Future<void> _openCreateRide(ClubListItem clubItem) async {
@@ -152,6 +181,22 @@ class _RideScreenState extends State<RideScreen> {
     );
   }
 
+  Future<void> _joinWithCode() async {
+    final RideJoinApi? api = widget.rideJoinApi;
+    final String? code = await askJoinCode(context);
+    if (api == null || code == null || !mounted) {
+      return;
+    }
+    final bool? joined = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (BuildContext context) => JoinRideScreen(code: code, api: api),
+      ),
+    );
+    if (joined ?? false) {
+      _refresh();
+    }
+  }
+
   Future<void> _openRide(RideListItem item) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
@@ -168,6 +213,7 @@ class _RideScreenState extends State<RideScreen> {
           mapsEnabled: widget.mapsEnabled,
           navigationEnabled: widget.navigationEnabled,
           voiceIntercomEnabled: widget.voiceIntercomEnabled,
+          rideJoinApi: widget.rideJoinApi,
           onChanged: _refresh,
         ),
       ),
@@ -180,30 +226,52 @@ class _RideOverviewContent extends StatelessWidget {
     required this.overview,
     required this.onCreateRide,
     required this.onOpenRide,
+    required this.onJoinWithCode,
   });
 
   final _RideOverview overview;
   final ValueChanged<ClubListItem> onCreateRide;
   final ValueChanged<RideListItem> onOpenRide;
+  final VoidCallback? onJoinWithCode;
 
   @override
   Widget build(BuildContext context) {
-    if (overview.groups.isEmpty) {
-      return const _EmptyRides(
-        message:
-            'Gabung atau buat Club dulu. Ride yang dapat Anda akses akan '
-            'muncul di sini.',
+    final Widget? joinButton = onJoinWithCode == null
+        ? null
+        : OutlinedButton.icon(
+            onPressed: onJoinWithCode,
+            icon: const Icon(Icons.qr_code_2),
+            label: const Text('Gabung pakai kode'),
+          );
+
+    if (overview.groups.isEmpty && overview.guestRides.isEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          const _EmptyRides(
+            message:
+                'Gabung atau buat Club dulu, atau ikut Ride lewat link dari '
+                'Leader. Ride yang Anda ikuti akan muncul di sini.',
+          ),
+          if (joinButton != null) ...<Widget>[
+            const SizedBox(height: 12),
+            joinButton,
+          ],
+        ],
       );
     }
 
-    final List<_RideWithClub> all = overview.groups
-        .expand(
-          (_ClubRides group) => group.rides.map(
-            (RideListItem item) =>
-                _RideWithClub(clubItem: group.clubItem, rideItem: item),
-          ),
-        )
-        .toList(growable: false);
+    final List<_RideWithClub> all = <_RideWithClub>[
+      for (final _ClubRides group in overview.groups)
+        for (final RideListItem item in group.rides)
+          _RideWithClub(clubName: group.clubItem.club.name, rideItem: item),
+      for (final ParticipatingRide guest in overview.guestRides)
+        _RideWithClub(
+          clubName: guest.clubName,
+          rideItem: guest.item,
+          guest: true,
+        ),
+    ];
 
     final List<ClubListItem> manageableClubs = overview.groups
         .map((_ClubRides group) => group.clubItem)
@@ -222,6 +290,10 @@ class _RideOverviewContent extends StatelessWidget {
         if (manageableClubs.isNotEmpty) const SizedBox(height: 20),
         if (manageableClubs.isEmpty) ...<Widget>[
           const _CreateRideHint(),
+          const SizedBox(height: 20),
+        ],
+        if (joinButton != null) ...<Widget>[
+          joinButton,
           const SizedBox(height: 20),
         ],
         if (all.isEmpty)
@@ -285,9 +357,10 @@ class _RideOverviewContent extends StatelessWidget {
 
   String _subtitle(_RideWithClub item) {
     final List<String> parts = <String>[
-      item.clubItem.club.name,
+      item.clubName,
       if (item.rideItem.membership != null)
         item.rideItem.membership!.role.label,
+      if (item.guest) 'Tamu',
     ];
     return parts.join(' · ');
   }
@@ -438,11 +511,16 @@ class _RideLoadError extends StatelessWidget {
 }
 
 class _RideOverview {
-  const _RideOverview(this.groups);
+  const _RideOverview(this.groups, this.guestRides);
 
-  const _RideOverview.empty() : groups = const <_ClubRides>[];
+  const _RideOverview.empty()
+    : groups = const <_ClubRides>[],
+      guestRides = const <ParticipatingRide>[];
 
   final List<_ClubRides> groups;
+
+  /// Rides joined as a guest, from Clubs the Rider is not a member of.
+  final List<ParticipatingRide> guestRides;
 }
 
 class _ClubRides {
@@ -453,10 +531,15 @@ class _ClubRides {
 }
 
 class _RideWithClub {
-  const _RideWithClub({required this.clubItem, required this.rideItem});
+  const _RideWithClub({
+    required this.clubName,
+    required this.rideItem,
+    this.guest = false,
+  });
 
-  final ClubListItem clubItem;
+  final String clubName;
   final RideListItem rideItem;
+  final bool guest;
 }
 
 /// Explains why there is no Buat Ride option for Club members.

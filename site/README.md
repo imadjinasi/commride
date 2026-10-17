@@ -6,6 +6,8 @@ Static pages Google Play needs as public URLs:
 - `hapus-akun.html` — account deletion request (Play Console → Data safety →
   Delete account URL)
 - `index.html` — small landing page linking both
+- `gabung/index.html` — opens a shared Ride join link (`?kode=CODE`) in the
+  app via `commride://gabung/CODE` and shows the code for manual entry
 
 The content follows what the app actually collects; keep it in sync with
 `docs/account-deletion.md` and `docs/pilot-release-checklist.md` §5 when

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../api/checkpoint_api.dart';
 import '../api/club_ride_api.dart';
 import '../api/account_api.dart';
+import '../api/ride_join_api.dart';
 import '../api/notification_api.dart';
 import '../api/push_token_api.dart';
 import '../api/rider_profile_api.dart';
@@ -36,6 +37,8 @@ class AuthGate extends StatelessWidget {
     this.notificationApi,
     this.accountDeletionApi,
     this.clubOwnershipApi,
+    this.rideJoinApi,
+    this.incomingLinks,
     this.pushTokenApi,
     this.pushMessaging,
     this.pushPlatform,
@@ -56,6 +59,10 @@ class AuthGate extends StatelessWidget {
   final NotificationApi? notificationApi;
   final AccountDeletionApi? accountDeletionApi;
   final ClubOwnershipApi? clubOwnershipApi;
+  final RideJoinApi? rideJoinApi;
+
+  /// Shared Ride links opened from outside the app (commride://gabung/…).
+  final Stream<Uri>? incomingLinks;
   final PushTokenApi? pushTokenApi;
   final RidePushMessaging? pushMessaging;
   final RidePushPlatform? pushPlatform;
@@ -98,6 +105,8 @@ class AuthGate extends StatelessWidget {
           notificationApi: notificationApi,
           accountDeletionApi: accountDeletionApi,
           clubOwnershipApi: clubOwnershipApi,
+          rideJoinApi: rideJoinApi,
+          incomingLinks: incomingLinks,
           pushTokenApi: pushTokenApi,
           pushMessaging: pushMessaging,
           pushPlatform: pushPlatform,
@@ -124,6 +133,8 @@ class _RiderProfileGate extends StatefulWidget {
     this.notificationApi,
     this.accountDeletionApi,
     this.clubOwnershipApi,
+    this.rideJoinApi,
+    this.incomingLinks,
     this.pushTokenApi,
     this.pushMessaging,
     this.pushPlatform,
@@ -145,6 +156,10 @@ class _RiderProfileGate extends StatefulWidget {
   final NotificationApi? notificationApi;
   final AccountDeletionApi? accountDeletionApi;
   final ClubOwnershipApi? clubOwnershipApi;
+  final RideJoinApi? rideJoinApi;
+
+  /// Shared Ride links opened from outside the app (commride://gabung/…).
+  final Stream<Uri>? incomingLinks;
   final PushTokenApi? pushTokenApi;
   final RidePushMessaging? pushMessaging;
   final RidePushPlatform? pushPlatform;
@@ -209,6 +224,8 @@ class _RiderProfileGateState extends State<_RiderProfileGate> {
           notificationApi: widget.notificationApi,
           accountDeletionApi: widget.accountDeletionApi,
           clubOwnershipApi: widget.clubOwnershipApi,
+          rideJoinApi: widget.rideJoinApi,
+          incomingLinks: widget.incomingLinks,
           pushTokenApi: widget.pushTokenApi,
           pushMessaging: widget.pushMessaging,
           pushPlatform: widget.pushPlatform,

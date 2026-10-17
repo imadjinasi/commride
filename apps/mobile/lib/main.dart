@@ -1,3 +1,4 @@
+import 'package:app_links/app_links.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -13,6 +14,7 @@ import 'src/api/http_rider_profile_api.dart';
 import 'src/api/http_ride_briefing_api.dart';
 import 'src/api/http_ride_comms_api.dart';
 import 'src/api/http_ride_recap_api.dart';
+import 'src/api/http_ride_join_api.dart';
 import 'src/api/http_ride_sos_api.dart';
 import 'src/api/http_route_planner_api.dart';
 import 'src/api/http_vehicle_api.dart';
@@ -103,6 +105,10 @@ Future<void> main() async {
       apiBaseUrl: apiBaseUrl,
       authGateway: authGateway,
     );
+    final HttpRideJoinApi rideJoinApi = HttpRideJoinApi(
+      apiBaseUrl: apiBaseUrl,
+      authGateway: authGateway,
+    );
 
     final AppearanceController appearance = await AppearanceController.load();
 
@@ -123,6 +129,9 @@ Future<void> main() async {
         notificationApi: notificationApi,
         accountDeletionApi: accountApi,
         clubOwnershipApi: accountApi,
+        rideJoinApi: rideJoinApi,
+        // Includes the link that launched the app.
+        incomingLinks: AppLinks().uriLinkStream,
         pushTokenApi: pushPlatform == null ? null : pushTokenApi,
         pushMessaging: pushPlatform == null ? null : pushMessaging,
         pushPlatform: pushPlatform,

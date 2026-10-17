@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Gabung Ride CommRide</title>
+    <meta
+      name="description"
+      content="Buka undangan Ride di aplikasi CommRide."
+    />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <header><a class="brand" href="../index.html">CommRide</a></header>
+
+      <h1>Gabung Ride</h1>
+      <p id="intro">Anda diajak ikut Ride di CommRide.</p>
+
+      <p id="code-box" hidden>
+        Kode Ride:<br />
+        <strong id="code" style="font-size: 2rem; letter-spacing: 0.15em"></strong>
+      </p>
+
+      <p>
+        <a id="open" class="button" href="#" hidden>Buka di aplikasi CommRide</a>
+      </p>
+
+      <h2>Kalau aplikasi tidak terbuka</h2>
+      <ol>
+        <li>Buka aplikasi CommRide.</li>
+        <li>Masuk ke menu <strong>Ride</strong>.</li>
+        <li>Ketuk <strong>Gabung pakai kode</strong>, lalu masukkan kode di atas.</li>
+      </ol>
+      <p>
+        Belum memasang CommRide? Aplikasi masih tahap uji coba. Minta file
+        pemasangannya ke Leader Ride Anda.
+      </p>
+      <p id="invalid" hidden>
+        Link ini tidak berisi kode yang benar. Minta link terbaru ke Leader.
+      </p>
+    </main>
+    <script>
+      (function () {
+        var alphabet = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+        var raw = new URLSearchParams(window.location.search).get('kode') || '';
+        var code = raw.toUpperCase().replace(/[\s-]/g, '');
+        var valid =
+          code.length === 8 &&
+          code.split('').every(function (c) {
+            return alphabet.indexOf(c) !== -1;
+          });
+        if (!valid) {
+          document.getElementById('invalid').hidden = false;
+          return;
+        }
+        document.getElementById('code').textContent =
+          code.slice(0, 4) + '-' + code.slice(4);
+        document.getElementById('code-box').hidden = false;
+        var isAndroid = /Android/i.test(navigator.userAgent);
+        var open = document.getElementById('open');
+        open.href = isAndroid
+          ? 'intent://gabung/' + code +
+            '#Intent;scheme=commride;package=io.github.imadjinasi.commride;end'
+          : 'commride://gabung/' + code;
+        open.hidden = false;
+      })();
+    </script>
+  </body>
+</html>
